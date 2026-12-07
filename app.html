@@ -203,6 +203,10 @@ body.clean .note{display:none}
       <div class="stat"><span id="meterTxt">No samples yet</span><span id="count">0 words</span></div>
     </div>
     <div class="fld">
+      <label for="myname">Sign emails as</label>
+      <input id="myname" type="text" autocomplete="given-name" placeholder="Your first name" style="height:42px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px;outline:none">
+    </div>
+    <div class="fld">
       <span class="l">Tone</span>
       <div class="tones" id="tones">
         <button type="button" data-v="Match my samples">Match me</button>
@@ -234,6 +238,10 @@ paintChan();paintTone();
 
 /* style samples */
 $('samples').value=ls.get('lett_samples','');
+$('myname').value=ls.get('lett_name','');
+$('myname').addEventListener('input',()=>ls.set('lett_name',$('myname').value.trim()));
+function tidy(t){const n=$('myname').value.trim();t=t.replace(/\[(your )?(full )?name\]/gi,n||'\u0000');t=t.split('\n').filter(l=>!l.includes('\u0000')&&!/^\s*\[[^\]]{2,40}\]\s*$/.test(l)).join('\n');return t.replace(/\n{3,}/g,'\n\n').trim()}
+function title(t){const ls_=t.split('\n').map(x=>x.trim()).filter(x=>x&&!/^(hi|hey|hello|dear)\b[^.!?]{0,30}[,!]?$/i.test(x));return ls_[0]||t.trim()}
 function paintMeter(){const w=$('samples').value.trim().split(/\s+/).filter(Boolean).length;const p=Math.min(100,Math.round(w/80*100));$('meter').style.width=p+'%';$('count').textContent=w+' words';$('meterTxt').textContent=w===0?'No samples yet':p<50?'A bit more helps':p<100?'Getting your voice':'Great — lett. knows your style'}
 $('samples').addEventListener('input',()=>{ls.set('lett_samples',$('samples').value);paintMeter()});paintMeter();
 
@@ -245,7 +253,7 @@ $('gist').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.prev
 /* history */
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return new Date(t).toLocaleDateString()}
 function paintHist(){const h=$('hist');h.textContent='';if(!hist.length){const e=document.createElement('div');e.className='empty';e.textContent='Your drafts will show up here.';h.append(e);return}
-  hist.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='hitem'+(cur&&cur.id===it.id?' on':'');const t=document.createElement('span');t.className='t';t.textContent=it.reply.split('\n')[0];const m=document.createElement('span');m.className='m';m.textContent=it.channel+' · '+ago(it.t);b.append(t,m);b.addEventListener('click',()=>open(it));h.append(b)})}
+  hist.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='hitem'+(cur&&cur.id===it.id?' on':'');const t=document.createElement('span');t.className='t';t.textContent=title(it.reply);const m=document.createElement('span');m.className='m';m.textContent=it.channel+' · '+ago(it.t);b.append(t,m);b.addEventListener('click',()=>open(it));h.append(b)})}
 function open(it){cur=it;last=it.reply;state.channel=it.channel;paintChan();$('incoming').value=it.incoming;$('gist').value=it.gist;grow($('incoming'));grow($('gist'));showYou(it.gist);$('reply').textContent=it.reply;$('reply').classList.remove('wait');$('out').hidden=false;$('hero').hidden=true;paintHist();closeDrawers()}
 function save(){const it={id:cur&&cur.id||Date.now(),t:Date.now(),channel:state.channel,incoming:$('incoming').value,gist:$('gist').value,reply:last};hist=[it,...hist.filter(x=>x.id!==it.id)].slice(0,40);cur=it;ls.set('lett_history',hist);paintHist()}
 paintHist();
@@ -278,7 +286,7 @@ async function run(tweak){
     const r=await fetch(API,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:state.channel,tone:state.tone,samples:$('samples').value,incoming:$('incoming').value,gist,previous:tweak?last:'',tweak:tweak||''})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.reply)throw new Error(j.error||'failed');
-    last=j.reply;R.classList.remove('wait');R.textContent=last;save();
+    last=tidy(j.reply);R.classList.remove('wait');R.textContent=last;save();
     $('thread').scrollTo({top:$('thread').scrollHeight,behavior:'smooth'});
   }catch(e){
     if(e.name==='AbortError')return;

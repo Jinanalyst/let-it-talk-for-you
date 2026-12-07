@@ -9,3 +9,7 @@ Presale landing page for lett.: talk for three seconds, and lett. writes the who
 - Waitlist emails are stored in Supabase (Lett.live project in Opinionomics, table `lett_waitlist`, insert-only for visitors).
 - `[FIRST APPS]` — apps supported at launch
 - Founding pass checkout: Polar (ChainLabs org), link in index.html. Free waitlist stays as a fallback.
+
+## Chrome extension for Gmail (`extension/`)
+Prototype MV3 extension: adds a lett. button in Gmail that reads the open email, takes your spoken gist, drafts the reply via the `lett-reply` function and inserts it into Gmail's reply box. No Gmail API, nothing is sent automatically.
+Load it: chrome://extensions → Developer mode → Load unpacked → select the `extension` folder.

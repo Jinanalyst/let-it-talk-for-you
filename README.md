@@ -6,7 +6,6 @@ Presale landing page for lett.: talk for three seconds, and lett. writes the who
 - Launch target: Q2 2027 (refund deadline June 30, 2027).
 
 ## Still to fill before going live
-- `[REGULAR PRICE]` — monthly price after launch
+- Waitlist emails are stored in Supabase (Fintalk project, table `lett_waitlist`, insert-only for visitors).
 - `[FIRST APPS]` — apps supported at launch
-- `[N] of [GOAL]` — founding spots counter
-- Wire the "Reserve my spot" button to checkout (e.g. Polar) and the email field to a list.
+- Switch back to Polar checkout once the pre-launch review is approved.

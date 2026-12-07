@@ -96,6 +96,30 @@ button{cursor:pointer}
 .meter i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 .stat{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 
+/* settings */
+:root{color-scheme:dark}
+.grp{display:flex;flex-direction:column;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
+.gh{font-size:12px;font-weight:700;color:var(--dim);text-transform:none;letter-spacing:.2px}
+.conn{display:flex;align-items:center;gap:10px}
+.ci{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;font-size:15px}
+.cm{flex:1;display:flex;flex-direction:column;line-height:1.3}.cm b{font-size:14px}.cm span{font-size:12px;color:var(--dim)}
+.cb{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:600;color:var(--mute);flex:none}
+.cb:hover{color:var(--ink)}.cb.done{color:var(--acc);border-color:#3D4A22}
+.fine{font-size:12px;color:var(--dim);line-height:1.5;margin:0}
+.notify{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.notify label{font-size:13px;font-weight:600}
+.notify input{flex:1;height:36px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;outline:none}
+.notify button{height:36px;padding:0 12px;border-radius:8px;border:0;background:var(--acc);color:var(--accInk);font-weight:700;font-size:13px}
+.segs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.segs button{flex:1;height:32px;border:0;background:none;border-radius:7px;font-size:12px;font-weight:600;color:var(--mute)}
+.segs button.on{background:var(--ink);color:var(--bg)}
+input[type=range]{accent-color:var(--acc);width:100%}
+select,.txt{height:40px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14px;outline:none}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.tog input{accent-color:var(--acc);width:18px;height:18px}
+.style textarea::-webkit-scrollbar,.thread::-webkit-scrollbar,.hist::-webkit-scrollbar,.style::-webkit-scrollbar{width:8px}
+.style textarea::-webkit-scrollbar-thumb,.thread::-webkit-scrollbar-thumb,.hist::-webkit-scrollbar-thumb,.style::-webkit-scrollbar-thumb{background:#2E2E33;border-radius:8px}
+
 /* clean view for screen recording */
 body.clean .side,body.clean .style,body.clean .bar .tools .hide-clean{display:none}
 body.clean .app{grid-template-columns:minmax(0,1fr)}
@@ -134,7 +158,7 @@ body.clean .note{display:none}
       </div>
       <div class="tools">
         <button class="ghost hide-clean" id="styleBtn" type="button">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/></svg>Your style
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings
         </button>
         <button class="ghost" id="cleanBtn" type="button" aria-pressed="false" title="Hide panels for screen recording">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg><span id="cleanTxt">Clean view</span>
@@ -192,30 +216,64 @@ body.clean .note{display:none}
     </div>
   </main>
 
-  <aside class="style" id="style" aria-label="Your writing style">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Your style</h2>
-      <button class="ghost" id="styleClose" type="button" aria-label="Close style panel" style="height:32px;padding:0 8px">✕</button></div>
-    <div class="fld">
-      <label for="samples">Messages you wrote</label>
-      <small>Paste 2–3 real messages. lett. copies your phrasing, length and emoji habits.</small>
-      <textarea id="samples" placeholder="hey! sounds good, I'll send it over tonight 🙌&#10;&#10;Thanks so much — really appreciate it. Let me know if anything changes."></textarea>
-      <div class="meter"><i id="meter"></i></div>
-      <div class="stat"><span id="meterTxt">No samples yet</span><span id="count">0 words</span></div>
-    </div>
-    <div class="fld">
-      <label for="myname">Sign emails as</label>
-      <input id="myname" type="text" autocomplete="given-name" placeholder="Your first name" style="height:42px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px;outline:none">
-    </div>
-    <div class="fld">
-      <span class="l">Tone</span>
-      <div class="tones" id="tones">
-        <button type="button" data-v="Match my samples">Match me</button>
-        <button type="button" data-v="Friendly">Friendly</button>
-        <button type="button" data-v="Professional">Professional</button>
-        <button type="button" data-v="Short &amp; direct">Short</button>
+  <aside class="style" id="style" aria-label="Settings">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Settings</h2>
+      <button class="ghost" id="styleClose" type="button" aria-label="Close settings" style="height:32px;padding:0 8px">✕</button></div>
+
+    <section class="grp">
+      <div class="gh">Connections</div>
+      <div class="conn">
+        <div class="ci" style="background:#fff"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M3 6.5 12 13l9-6.5V18a1 1 0 0 1-1 1h-2.5V10.2L12 14.4l-5.5-4.2V19H4a1 1 0 0 1-1-1V6.5z"/><path fill="#C5221F" d="M3 6.5 12 13l9-6.5-1.6-1.2L12 10.6 4.6 5.3z"/></svg></div>
+        <div class="cm"><b>Gmail</b><span>Draft replies right inside your inbox</span></div>
+        <button class="cb" type="button" data-conn="Gmail">Notify me</button>
       </div>
-    </div>
-    <small style="color:var(--dim);font-size:12px;line-height:1.5">Your samples and history stay in this browser. Text you submit is sent to our AI provider to write the draft and is not stored by us. Nothing is ever sent for you.</small>
+      <div class="conn">
+        <div class="ci" style="background:#4A154B;color:#fff;font-weight:700">#</div>
+        <div class="cm"><b>Slack</b><span>Reply to DMs and threads</span></div>
+        <button class="cb" type="button" data-conn="Slack">Notify me</button>
+      </div>
+      <div class="conn">
+        <div class="ci" style="background:#0F6CBD;color:#fff;font-weight:700">O</div>
+        <div class="cm"><b>Outlook</b><span>Microsoft 365 mail</span></div>
+        <button class="cb" type="button" data-conn="Outlook">Notify me</button>
+      </div>
+      <p class="fine">Connections arrive with launch. For now, paste the message in.</p>
+      <form class="notify" id="notify" hidden>
+        <label for="nEmail" id="nLbl">Email me when Gmail is ready</label>
+        <div style="display:flex;gap:6px"><input id="nEmail" type="email" required autocomplete="email" placeholder="you@email.com"><button type="submit">Notify</button></div>
+        <span id="nMsg" class="fine" role="status"></span>
+      </form>
+    </section>
+
+    <section class="grp">
+      <div class="gh">Reply style</div>
+      <div class="fld"><span class="l">Length</span>
+        <div class="segs" data-k="length"><button type="button" data-v="auto">Auto</button><button type="button" data-v="short">Short</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="detailed">Detailed</button></div></div>
+      <div class="fld"><label for="formality">Formality <span id="fVal" style="font-weight:400;color:var(--mute)"></span></label>
+        <input id="formality" type="range" min="1" max="5" step="1">
+        <div class="stat"><span>Casual</span><span>Formal</span></div></div>
+      <div class="fld"><span class="l">Emoji</span>
+        <div class="segs" data-k="emoji"><button type="button" data-v="never">Never</button><button type="button" data-v="match">Match me</button><button type="button" data-v="allowed">Allowed</button></div></div>
+      <div class="fld"><label for="language">Reply language</label>
+        <select id="language"><option value="same">Same as the message</option><option>English</option><option>Korean</option><option>Japanese</option><option>Spanish</option><option>French</option><option>German</option><option>Chinese</option></select></div>
+      <label class="tog"><input id="greeting" type="checkbox"><span>Start with a greeting</span></label>
+      <div class="fld"><label for="myname">Sign emails as</label>
+        <input id="myname" class="txt" type="text" autocomplete="given-name" placeholder="Your first name"></div>
+    </section>
+
+    <section class="grp">
+      <div class="gh">Your voice</div>
+      <div class="fld">
+        <label for="samples">Messages you wrote</label>
+        <small>Paste 2–3 real messages. lett. copies your phrasing, length and emoji habits.</small>
+        <textarea id="samples" placeholder="hey! sounds good, I'll send it over tonight 🙌&#10;&#10;Thanks so much — really appreciate it. Let me know if anything changes."></textarea>
+        <div class="meter"><i id="meter"></i></div>
+        <div class="stat"><span id="meterTxt">No samples yet</span><span id="count">0 words</span></div>
+      </div>
+    </section>
+
+    <button class="ghost" id="resetBtn" type="button" style="justify-content:center">Reset settings</button>
+    <small class="fine">Settings, samples and history stay in this browser. Text you submit is sent to our AI provider to write the draft and is not stored by us. Nothing is ever sent for you.</small>
   </aside>
 </div>
 <div class="scrim" id="scrim"></div>
@@ -226,15 +284,27 @@ const API='https://lmvqrjmcefxddonahnar.supabase.co/functions/v1/lett-reply';
 const $=id=>document.getElementById(id);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let state={channel:ls.get('lett_channel','Email'),tone:ls.get('lett_tone','Match my samples')};
+const DEF={length:'auto',formality:3,emoji:'match',language:'same',greeting:true};
+let state={channel:ls.get('lett_channel','Email')};
+let prefs=Object.assign({},DEF,ls.get('lett_prefs',{}));
 let hist=ls.get('lett_history',[]),cur=null,last='',ctrl=null,listening=false,rec=null;
 
 /* channel + tone */
 function paintChan(){document.querySelectorAll('#chan button').forEach(b=>{const on=b.dataset.v===state.channel;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('fromLbl').textContent='Incoming '+(state.channel==='Email'?'email':state.channel==='Slack'?'Slack message':'DM')}
-function paintTone(){document.querySelectorAll('#tones button').forEach(b=>{b.classList.toggle('on',b.dataset.v===state.tone);b.setAttribute('aria-pressed',b.dataset.v===state.tone)})}
 document.querySelectorAll('#chan button').forEach(b=>b.addEventListener('click',()=>{state.channel=b.dataset.v;ls.set('lett_channel',state.channel);paintChan()}));
-document.querySelectorAll('#tones button').forEach(b=>b.addEventListener('click',()=>{state.tone=b.dataset.v;ls.set('lett_tone',state.tone);paintTone()}));
-paintChan();paintTone();
+const FW=['Very casual','Casual','Neutral','Polished','Very formal'];
+function savePrefs(){ls.set('lett_prefs',prefs);paintPrefs()}
+function paintPrefs(){document.querySelectorAll('.segs').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=String(prefs[g.dataset.k])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));$('formality').value=prefs.formality;$('fVal').textContent='· '+FW[prefs.formality-1];$('language').value=prefs.language;$('greeting').checked=prefs.greeting}
+document.querySelectorAll('.segs').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{prefs[g.dataset.k]=b.dataset.v;savePrefs()})));
+$('formality').addEventListener('input',e=>{prefs.formality=+e.target.value;savePrefs()});
+$('language').addEventListener('change',e=>{prefs.language=e.target.value;savePrefs()});
+$('greeting').addEventListener('change',e=>{prefs.greeting=e.target.checked;savePrefs()});
+$('resetBtn').addEventListener('click',()=>{prefs=Object.assign({},DEF);savePrefs()});
+paintChan();paintPrefs();
+/* connection interest -> waitlist */
+const WL='https://lmvqrjmcefxddonahnar.supabase.co/rest/v1/lett_waitlist',WK='sb_publishable_ippH5AgJVvubY3IGIgfHuQ_4nZj2t3n';let want='';
+document.querySelectorAll('[data-conn]').forEach(b=>b.addEventListener('click',()=>{want=b.dataset.conn;$('nLbl').textContent='Email me when '+want+' is ready';$('nMsg').textContent='';$('notify').hidden=false;$('nEmail').focus()}));
+$('notify').addEventListener('submit',async e=>{e.preventDefault();$('nMsg').textContent='Saving…';try{const r=await fetch(WL,{method:'POST',headers:{apikey:WK,Authorization:'Bearer '+WK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({email:$('nEmail').value.trim(),source:'app:'+want.toLowerCase()})});if(!r.ok&&r.status!==409)throw 0;$('nMsg').textContent='Done — we’ll email you when '+want+' is ready.';document.querySelector('[data-conn="'+want+'"]').classList.add('done');document.querySelector('[data-conn="'+want+'"]').textContent='On list'}catch(_){$('nMsg').textContent='Couldn’t save. Try again.'}});
 
 /* style samples */
 $('samples').value=ls.get('lett_samples','');
@@ -283,7 +353,7 @@ async function run(tweak){
   $('out').hidden=false;const R=$('reply');R.classList.add('wait');R.textContent=tweak?'Rewriting…':'Writing in your style…';
   $('thread').scrollTo({top:$('thread').scrollHeight,behavior:'smooth'});
   try{
-    const r=await fetch(API,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:state.channel,tone:state.tone,samples:$('samples').value,incoming:$('incoming').value,gist,previous:tweak?last:'',tweak:tweak||''})});
+    const r=await fetch(API,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({prefs:Object.assign({},prefs,{name:$('myname').value.trim()}),channel:state.channel,tone:'Match my samples',samples:$('samples').value,incoming:$('incoming').value,gist,previous:tweak?last:'',tweak:tweak||''})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.reply)throw new Error(j.error||'failed');
     last=tidy(j.reply);R.classList.remove('wait');R.textContent=last;save();
@@ -303,7 +373,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 /* panels + clean view */
 function closeDrawers(){$('side').classList.remove('open');$('style').classList.remove('open');$('scrim').classList.remove('on')}
 $('menuBtn').addEventListener('click',()=>{$('side').classList.add('open');$('scrim').classList.add('on')});
-$('styleBtn').addEventListener('click',()=>{if(innerWidth<=1100){$('style').classList.add('open');$('scrim').classList.add('on')}else{$('samples').focus()}});
+$('styleBtn').addEventListener('click',()=>{if(innerWidth<=1100){$('style').classList.add('open');$('scrim').classList.add('on')}else{$('style').scrollTo({top:0,behavior:'smooth'})}});
 $('styleClose').addEventListener('click',closeDrawers);$('scrim').addEventListener('click',closeDrawers);
 $('cleanBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('clean');$('cleanBtn').setAttribute('aria-pressed',on);$('cleanTxt').textContent=on?'Exit clean view':'Clean view'});
 }

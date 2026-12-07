@@ -8,4 +8,4 @@ Presale landing page for lett.: talk for three seconds, and lett. writes the who
 ## Still to fill before going live
 - Waitlist emails are stored in Supabase (Fintalk project, table `lett_waitlist`, insert-only for visitors).
 - `[FIRST APPS]` — apps supported at launch
-- Switch back to Polar checkout once the pre-launch review is approved.
+- Founding pass checkout: Polar (ChainLabs org), link in index.html. Free waitlist stays as a fallback.

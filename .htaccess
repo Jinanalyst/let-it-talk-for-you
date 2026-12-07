@@ -1,0 +1,6 @@
+# Always revalidate HTML so visitors get the latest page right after a deploy
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

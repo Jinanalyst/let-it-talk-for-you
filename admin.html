@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>lett. admin — daily stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F5F1;--card:#FFFFFF;--line:#E4E2DA;--ink:#18181B;--mute:#5B5B66;--acc:#2F4BFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.02em}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.logo{font-size:26px;margin-right:auto;color:var(--ink);text-decoration:none}.logo b{color:var(--acc)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi b{font-family:'Space Grotesk',sans-serif;font-size:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--card)}
+.msg{color:var(--mute)}
+.fine{font-size:13px;color:var(--mute)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/app.html">lett<b>.</b> admin</a>
+    <label class="fine" for="days">Days</label>
+    <select id="days" class="btn"><option>7</option><option selected>30</option><option>90</option></select>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+    <button class="btn pri" id="signin" type="button" hidden>Sign in with Google</button>
+    <button class="btn" id="signout" type="button" hidden>Sign out</button>
+  </header>
+  <p class="msg" id="msg" role="status">Loading…</p>
+  <div class="kpis" id="kpis" hidden></div>
+  <div class="card" id="tableCard" hidden>
+    <table>
+      <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Visitors</th><th scope="col">New</th><th scope="col">First drafts</th><th scope="col">Visit → first draft</th><th scope="col">Sign-ups</th><th scope="col">Sign-up rate</th><th scope="col">D1 return</th><th scope="col">D7 return</th><th scope="col">Replies / user</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="fine">Rates use that day’s new visitors (first visit that day) as the base. D1/D7 are shown on the cohort’s first-visit day, so recent days fill in later. Replies / user = copied replies ÷ people who copied one that day.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const sb = window.supabase.createClient('https://lmvqrjmcefxddonahnar.supabase.co', 'sb_publishable_ippH5AgJVvubY3IGIgfHuQ_4nZj2t3n');
+  const pct = (v) => (v === null || v === undefined ? '—' : Math.round(Number(v) * 1000) / 10 + '%');
+  const num = (v) => (v === null || v === undefined ? '—' : String(v));
+
+  async function load() {
+    $('msg').textContent = 'Loading…';
+    const { data, error } = await sb.rpc('admin_daily', { p_days: Number($('days').value) });
+    if (error) {
+      $('kpis').hidden = $('tableCard').hidden = true;
+      $('msg').textContent = /not authorized/i.test(error.message) ? 'This account isn’t an admin. Add it to public.app_admins (see migration 003).' : 'Couldn’t load stats: ' + error.message;
+      return;
+    }
+    $('msg').textContent = '';
+    const rows = data || [];
+    $('rows').textContent = '';
+    rows.forEach((r) => {
+      const tr = document.createElement('tr');
+      [r.day, num(r.visitors), num(r.new_visitors), num(r.first_drafts), pct(r.visit_to_first_draft), num(r.signups), pct(r.signup_rate), pct(r.d1_return), pct(r.d7_return), num(r.replies_per_user)]
+        .forEach((v, i) => { const td = document.createElement(i ? 'td' : 'th'); if (!i) td.scope = 'row'; td.textContent = v; tr.append(td); });
+      $('rows').append(tr);
+    });
+    // headline numbers over the selected range
+    const sum = (k) => rows.reduce((a, r) => a + Number(r[k] || 0), 0);
+    const newV = sum('new_visitors');
+    const firstConv = rows.reduce((a, r) => a + Number(r.visit_to_first_draft || 0) * Number(r.new_visitors || 0), 0);
+    const kp = [
+      ['New visitors', newV],
+      ['Visit → first draft', newV ? pct(firstConv / newV) : '—'],
+      ['Sign-up rate', newV ? pct(sum('signups') / newV) : '—'],
+      ['Replies / user / day', (() => { const d = rows.filter((r) => r.replies_per_user !== null); return d.length ? (d.reduce((a, r) => a + Number(r.replies_per_user), 0) / d.length).toFixed(1) : '—'; })()],
+    ];
+    $('kpis').textContent = '';
+    kp.forEach(([l, v]) => { const d = document.createElement('div'); d.className = 'kpi'; const s = document.createElement('span'); s.textContent = l; const b = document.createElement('b'); b.textContent = v; d.append(s, b); $('kpis').append(d); });
+    $('kpis').hidden = $('tableCard').hidden = false;
+  }
+
+  $('signin').addEventListener('click', () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }));
+  $('signout').addEventListener('click', () => sb.auth.signOut());
+  $('refresh').addEventListener('click', load);
+  $('days').addEventListener('change', load);
+  sb.auth.onAuthStateChange((_e, session) => {
+    $('signin').hidden = !!session;
+    $('signout').hidden = !session;
+    if (session) load();
+    else { $('msg').textContent = 'Sign in with the admin Google account.'; $('kpis').hidden = $('tableCard').hidden = true; }
+  });
+})();
+</script>
+</body>
+</html>

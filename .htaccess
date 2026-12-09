@@ -4,3 +4,9 @@
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
+
+# /admin -> admin.html (stats page; data is protected by Supabase, not by this URL)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^admin/?$ admin.html [L]
+</IfModule>

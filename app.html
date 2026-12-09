@@ -138,6 +138,23 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
 .voice textarea:focus,.voice input:focus{border-color:var(--acc);background:#fff}
 .voice label{font-size:13px;font-weight:600;color:var(--mute)}
 
+/* sign-in banner, founding offer, account */
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--acc-soft);border:1px solid #CBD3FF;border-radius:16px;padding:12px 12px 12px 16px}
+.banner p{margin:0;flex:1 1 220px;font-weight:600;font-size:15px}
+.x{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
+.x:hover{color:var(--ink)}
+.gbtn{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.offer{background:var(--ink);color:#fff;border-color:var(--ink);display:flex;flex-direction:column;gap:10px;position:relative}
+.offer h2{margin:0;font-size:22px;padding-right:40px}
+.offer p{margin:0;color:#D4D4DA;font-size:15px}
+.offer .x{position:absolute;top:8px;right:8px;color:#B9B9C2}
+.offer .btn.pri{align-self:flex-start}
+.acct{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.acct .who{font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.tog{display:flex;align-items:flex-start;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.limit-cta{display:flex;justify-content:center}
+
 .foot{max-width:1180px;margin:0 auto;padding:0 16px 32px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .foot a{color:var(--mute)}
 </style>
@@ -149,11 +166,19 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
     <span class="beta">Open beta</span>
     <button type="button" class="pill acc" id="queueBadge" hidden aria-controls="queueCard"></button>
     <button type="button" class="pill" id="voicePill" aria-controls="voiceCard">Your voice</button>
+    <button type="button" class="pill" id="signInTop" hidden>Sign in</button>
   </div>
 </header>
 
 <div class="layout">
 <main class="main" id="main">
+
+  <section class="card offer" id="offer" hidden aria-labelledby="offerH">
+    <button type="button" class="x" id="offerClose" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="offerH">20 replies with lett. Keep going?</h2>
+    <p>Get a founding pass: $39 covers your first full year from launch day ($10 off the regular $49/year). Full refund anytime before launch.</p>
+    <a class="btn pri" id="offerLink" href="https://buy.polar.sh/polar_cl_cBkPsOw2H3ysTYwIfSyZNEriM2FQMPQUjq5C61xL196" target="_blank" rel="noopener">Get a founding pass — $39</a>
+  </section>
 
   <section class="card" aria-labelledby="msgLbl">
     <div class="msg-h">
@@ -184,6 +209,16 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
   </section>
 
   <p class="status" id="status" role="status"></p>
+  <div class="limit-cta" id="limitCta" hidden><button type="button" class="btn gbtn" data-signin>Sign in with Google for 50 a day</button></div>
+
+  <div class="banner" id="banner" hidden>
+    <p>Save your voice and history — sign in with Google.</p>
+    <button type="button" class="btn gbtn" data-signin>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+      Sign in with Google
+    </button>
+    <button type="button" class="x" id="bannerClose" aria-label="Not now"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
 
   <section class="card draft-card" id="draftCard" hidden aria-labelledby="draftLbl">
     <div class="draft-h">
@@ -258,6 +293,20 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
     <label for="s2">Sample 3 (optional)</label><textarea id="s2" data-i="2"></textarea>
     <label for="signName">Sign emails as</label><input id="signName" autocomplete="given-name" maxlength="40" placeholder="Your first name">
     <p class="fine" id="voiceFine">Samples and your last few edits stay in this browser and go to our AI provider only while writing a draft.</p>
+    <div class="acct" id="acct">
+      <div id="acctOut">
+        <button type="button" class="btn gbtn" data-signin style="width:100%">Sign in with Google</button>
+        <p class="fine" style="margin-top:6px">Keeps your voice across devices and raises your limit from 10 to 50 drafts a day.</p>
+      </div>
+      <div id="acctIn" hidden>
+        <div class="who" id="acctWho"></div>
+        <label class="tog"><input type="checkbox" id="saveHistory"><span><b>Save history to my account</b><br><span class="fine">Stores the messages, gists and replies you write so your queue and edits follow you. Off by default.</span></span></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="deleteHistory">Delete saved history</button>
+          <button type="button" class="btn" id="signOut">Sign out</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="card saved" aria-labelledby="savedH">
@@ -280,6 +329,8 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
   <a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:support@chainstory.blog">Contact</a>
 </footer>
 
+<!-- Supabase Auth (Google sign-in) and RLS-protected tables. The app still works if this fails to load. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (() => {
 'use strict';
@@ -289,6 +340,9 @@ const API = 'https://lmvqrjmcefxddonahnar.supabase.co/functions/v1/hyper-service
 const WL = 'https://lmvqrjmcefxddonahnar.supabase.co/rest/v1/lett_waitlist';
 const WK = 'sb_publishable_ippH5AgJVvubY3IGIgfHuQ_4nZj2t3n'; // publishable (public) key: insert-only waitlist
 const MAX_REC_MS = 30000;
+const SB_URL = 'https://lmvqrjmcefxddonahnar.supabase.co';
+const POLAR = 'https://buy.polar.sh/polar_cl_cBkPsOw2H3ysTYwIfSyZNEriM2FQMPQUjq5C61xL196';
+let authToken = null, user = null; // set when signed in
 
 const $ = (id) => document.getElementById(id);
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
@@ -316,7 +370,8 @@ let card = S.card || newCard();
 // ---------- API ----------
 async function api(path, body) {
   const isForm = body instanceof FormData;
-  const headers = { 'x-lett-install': S.installId };
+  const headers = { 'x-lett-install': S.installId, 'x-lett-client': 'web' };
+  if (authToken) headers.Authorization = 'Bearer ' + authToken;
   if (!isForm) headers['Content-Type'] = 'application/json';
   try {
     const r = await fetch(API + path, { method: 'POST', headers, body: isForm ? body : JSON.stringify(body) });
@@ -337,8 +392,11 @@ const ERR = {
   empty_gist: 'Say or type what you want to reply first.',
   copy_failed: 'Couldn’t copy. Select the text and copy it yourself.',
 };
-function status(msg, isErr) { $('status').textContent = msg || ''; $('status').classList.toggle('err', !!isErr); }
-const showErr = (code) => status(ERR[code] || 'Something went wrong. Try again.', true);
+function status(msg, isErr) { $('status').textContent = msg || ''; $('status').classList.toggle('err', !!isErr); $('limitCta').hidden = true; }
+const showErr = (code) => {
+  status(code === 'daily_limit' && !user ? 'You’ve used today’s 10 free drafts.' : ERR[code] || 'Something went wrong. Try again.', true);
+  $('limitCta').hidden = !(code === 'daily_limit' && !user);
+};
 
 // ---------- channel + incoming ----------
 function paintChannel() {
@@ -516,7 +574,7 @@ $('copyBtn').addEventListener('click', async () => {
   card.state = 'copied'; persist(); paintDraft();
   $('doneTxt').textContent = `Copied. Paste it into ${card.channel === 'Email' ? 'your email' : card.channel === 'Slack' ? 'Slack' : 'the chat'}.`;
   status('');
-  hooks.copied && hooks.copied(item, { draft: card.original, final: text, incoming: card.incoming, gist: card.gist, channel: card.channel });
+  hooks.copied && hooks.copied(item, { id: card.id, original: card.original, draft: card.original, final: text, incoming: card.incoming, gist: card.gist, gistSec: card.gistSec, channel: card.channel });
   changed();
 });
 $('laterBtn').addEventListener('click', () => {
@@ -723,7 +781,162 @@ async function refreshTraits(force) {
   if (!res.ok || !Array.isArray(res.traits)) return; // older backend or limit reached: try again later
   S.traits = { chips: res.traits.slice(0, 5), at: Date.now(), pending: 0 };
   save(); renderVoice();
+  hooks.traits && hooks.traits();
 }
+
+// ---------- accounts, sync, events ----------
+const sb = window.supabase && window.supabase.createClient ? window.supabase.createClient(SB_URL, WK) : null;
+const chain = (name, fn) => { const prev = hooks[name]; hooks[name] = (...a) => { prev && prev(...a); fn(...a); }; };
+
+// Product events: names and small numbers only, never message text.
+function track(name, props) {
+  const row = { install_id: S.installId, user_id: user ? user.id : null, name, props: props || {} };
+  if (sb) { sb.from('events').insert(row).then(() => {}, () => {}); return; }
+  fetch(SB_URL + '/rest/v1/events', { method: 'POST', headers: { apikey: WK, Authorization: 'Bearer ' + WK, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row), keepalive: true }).catch(() => {});
+}
+(function visitEvents() {
+  const today = dayKey();
+  if (!S.firstVisit) S.firstVisit = today;
+  if (S.lastVisit !== today) { S.lastVisit = today; track('visit'); }
+  const diff = Math.round((new Date(today) - new Date(S.firstVisit)) / 864e5);
+  S.returns = S.returns || {};
+  [1, 7].forEach((n) => { if (diff === n && !S.returns[n]) { S.returns[n] = 1; track('return_day_' + n); } });
+  save();
+})();
+
+chain('drafted', (o) => {
+  track('draft_generated', { channel: card.channel, tweak: o.tweak, again: o.again, typed: card.typed });
+  if (!S.firstDraftDone) { S.firstDraftDone = true; track('first_draft', { channel: card.channel }); }
+  paintBanner();
+});
+chain('copied', (item, c) => {
+  track('draft_copied', { channel: item.channel, words: item.words, edited: item.edited });
+  if (item.edited) track('draft_edited', { similarity: Math.round((item.similarity || 0) * 100) / 100 });
+  saveDraftRow(c, 'sent', item);
+  maybeOffer();
+});
+chain('later', (c) => { track('later_added', { channel: c.channel }); saveDraftRow(c, 'queued'); });
+chain('skipped', (c) => saveDraftRow(c, 'skipped'));
+
+// sign-in banner: after the first draft, until dismissed
+function paintBanner() { $('banner').hidden = !(sb && !user && S.firstDraftDone && !S.bannerDismissed); }
+$('bannerClose').addEventListener('click', () => { S.bannerDismissed = true; save(); paintBanner(); });
+
+async function signIn() {
+  if (!sb) { status('Sign-in is unavailable right now. Try again later.', true); return; }
+  const redirectTo = location.origin + location.pathname;
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+  if (error) status('Couldn’t start Google sign-in. Try again.', true);
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-signin]')) signIn(); });
+$('signInTop').addEventListener('click', signIn);
+$('signOut').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); });
+
+function paintAccount() {
+  $('acctOut').hidden = !!user;
+  $('acctIn').hidden = !user;
+  $('signInTop').hidden = !sb || !!user;
+  $('acctWho').textContent = user ? 'Signed in as ' + (user.email || 'your Google account') : '';
+  $('saveHistory').checked = !!S.saveHistory;
+  $('voiceFine').textContent = user
+    ? (S.saveHistory
+      ? 'Your samples, edits and history are saved to your account. Drafts go to our AI provider only to write them.'
+      : 'Your samples are saved to your account. Messages and replies aren’t stored unless you turn on Save history.')
+    : 'Samples and your last few edits stay in this browser and go to our AI provider only while writing a draft.';
+  if (user) $('limitCta').hidden = true;
+  paintBanner();
+}
+
+// --- sync helpers (only when signed in) ---
+async function pushSamples() {
+  if (!sb || !user) return;
+  const rows = S.samples.map((t, i) => ({ user_id: user.id, position: i, text: (t || '').trim().slice(0, 2000) }));
+  const keep = rows.filter((r) => r.text);
+  if (keep.length) await sb.from('voice_samples').upsert(keep, { onConflict: 'user_id,position' });
+  const empty = rows.filter((r) => !r.text).map((r) => r.position);
+  if (empty.length) await sb.from('voice_samples').delete().eq('user_id', user.id).in('position', empty);
+}
+async function pushProfile(patch) { if (sb && user) await sb.from('profiles').update(Object.assign({ updated_at: new Date().toISOString() }, patch)).eq('id', user.id); }
+function saveDraftRow(c, status, item) {
+  if (!sb || !user || !S.saveHistory) return;
+  const row = {
+    id: c.id, user_id: user.id, channel: c.channel, status,
+    incoming: (c.incoming || '').slice(0, 8000) || null, gist: (c.gist || '').slice(0, 1500) || null,
+    draft: (c.original || c.draft || '').slice(0, 4000) || null, final: status === 'sent' ? (c.final || c.draft || '').slice(0, 4000) : null,
+    similarity: item && typeof item.similarity === 'number' ? item.similarity : null, words: item ? item.words : null,
+    gist_seconds: c.gistSec || null, updated_at: new Date().toISOString(), sent_at: status === 'sent' ? new Date().toISOString() : null,
+  };
+  sb.from('drafts').upsert(row).then(() => {}, () => {});
+}
+sampleEls.forEach((el) => el.addEventListener('change', pushSamples));
+$('signName').addEventListener('change', () => pushProfile({ sign_off_name: S.name || null }));
+chain('traits', () => pushProfile({ voice_traits: S.traits.chips, traits_updated_at: new Date().toISOString() }));
+
+$('saveHistory').addEventListener('change', async () => {
+  S.saveHistory = $('saveHistory').checked; save(); paintAccount();
+  await pushProfile({ save_history: S.saveHistory });
+  if (S.saveHistory) S.queue.forEach((q) => saveDraftRow(q, 'queued'));
+});
+$('deleteHistory').addEventListener('click', async () => {
+  if (!sb || !user) return;
+  if (!confirm('Delete every message and reply saved to your account? This can’t be undone. Your voice samples stay.')) return;
+  const { error } = await sb.from('drafts').delete().eq('user_id', user.id);
+  status(error ? 'Couldn’t delete. Try again.' : 'Saved history deleted.', !!error);
+});
+
+// First sign-in on this browser: create the profile and move local data into the account.
+async function onSignedIn() {
+  const { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (!prof) {
+    await sb.from('profiles').insert({ id: user.id, sign_off_name: S.name || null, voice_traits: S.traits.chips || [], save_history: false, founding_offer_shown_at: S.foundingShown ? new Date().toISOString() : null });
+    S.saveHistory = false;
+    track('signup');
+  } else {
+    S.saveHistory = !!prof.save_history;
+    if (!S.name && prof.sign_off_name) { S.name = prof.sign_off_name; $('signName').value = S.name; }
+    if (!S.traits.chips.length && Array.isArray(prof.voice_traits) && prof.voice_traits.length) S.traits = { chips: prof.voice_traits.slice(0, 5), at: Date.parse(prof.traits_updated_at || 0) || Date.now(), pending: 0 };
+    if (prof.founding_offer_shown_at) S.foundingShown = true;
+  }
+  // samples: the account wins if this browser has none, otherwise this browser's are uploaded
+  const { data: rows } = await sb.from('voice_samples').select('position,text').eq('user_id', user.id);
+  const local = S.samples.filter((t) => t && t.trim()).length;
+  if (!local && rows && rows.length) { rows.forEach((r) => { S.samples[r.position] = r.text; sampleEls[r.position] && (sampleEls[r.position].value = r.text); }); }
+  else if (local) await pushSamples();
+  if (S.saveHistory) {
+    const { data: ds } = await sb.from('drafts').select('*').eq('user_id', user.id).order('updated_at', { ascending: false }).limit(100);
+    (ds || []).forEach((d) => {
+      if (d.status === 'queued' && !S.queue.some((q) => q.id === d.id) && d.id !== card.id) {
+        S.queue.push({ id: d.id, channel: d.channel, incoming: d.incoming || '', gist: d.gist || '', gistSec: d.gist_seconds || 0, typed: false, original: d.draft || '', draft: d.draft || '', state: d.draft ? 'ready' : 'empty' });
+      }
+    });
+    if (!S.edits.length) S.edits = (ds || []).filter((d) => d.status === 'sent' && d.draft && d.final && d.draft !== d.final).slice(0, 5).map((d) => ({ draft: d.draft, final: d.final, channel: d.channel, at: Date.parse(d.updated_at) }));
+    S.queue.forEach((q) => saveDraftRow(q, 'queued'));
+  }
+  changed(); paintAccount();
+}
+
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    const was = user && user.id;
+    user = session ? session.user : null;
+    authToken = session ? session.access_token : null;
+    if (!user) { S.saveHistory = false; save(); }
+    paintAccount();
+    if (user && user.id !== was) onSignedIn().catch(() => {});
+  });
+}
+
+// ---------- founding pass offer: once, after 20 copied replies ----------
+function maybeOffer() {
+  if (S.foundingShown) return;
+  if (S.history.filter((h) => h.status === 'sent').length < 20) return;
+  S.foundingShown = true; save();
+  $('offer').hidden = false;
+  track('founding_offer_shown');
+  pushProfile({ founding_offer_shown_at: new Date().toISOString() });
+}
+$('offerClose').addEventListener('click', () => { $('offer').hidden = true; });
+$('offerLink').addEventListener('click', () => track('founding_offer_clicked'));
 
 // ---------- start ----------
 if (card.state === 'drafting') card.state = card.draft ? 'ready' : 'empty';
@@ -731,6 +944,7 @@ loadCard(card);
 renderSide();
 renderVoice();
 refreshTraits();
+paintAccount();
 window.lett = { S, hooks, changed, api, dayKey, words, loadCard, nextCard, uuid, status, getCard: () => card };
 })();
 </script>

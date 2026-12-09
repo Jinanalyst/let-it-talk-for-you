@@ -38,9 +38,9 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif}
 
 <main class="doc">
 <h1>Privacy Policy</h1>
-<p class="updated">Last updated: December 9, 2026</p>
+<p class="updated">Last updated: December 9, 2026 (open beta)</p>
 
-<div class="box"><p><strong>The short version:</strong> we collect as little as we can. lett. never sends anything on your behalf. When you ask for a draft, your text goes to our AI provider only to write that draft, and we don’t store it. We don’t sell your data or show ads.</p></div>
+<div class="box"><p><strong>The short version:</strong> we collect as little as we can. lett. never sends anything on your behalf. When you ask for a draft, your text goes to our AI provider only to write that draft. We don’t store it unless you sign in and turn on Save history. We don’t sell your data or show ads.</p></div>
 
 <h2>Who we are</h2>
 <p>lett. (lett.live) is operated by ChainLabs. If you have any question about this policy or your data, email <a href="mailto:support@chainstory.blog">support@chainstory.blog</a>.</p>
@@ -56,20 +56,19 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif}
 <!-- TODO(owner): confirm exactly which fields Polar shares with ChainLabs (email, name, country, billing address?) and list them here. -->
 
 <h3>3. Writing a reply</h3>
-<p>When you ask lett. to write a draft, either in the web prototype (lett.live/app.html) or in the Chrome extension, we send the following to our server:</p>
+<p>When you ask lett. to write a draft, either in the web app (lett.live/app.html) or in the Chrome extension, we send the following to our server:</p>
 <ul>
 <li>the message you’re replying to (in the Gmail extension, the sender names and text of the most recent messages in the open thread)</li>
 <li>the gist you typed or said</li>
-<li>the style samples you pasted, and your settings (tone, length, language, the name you sign with)</li>
+<li>the style samples you pasted, your settings (channel, tone, the name you sign with), and up to 5 of your recent edits (a draft lett. wrote and the version you copied), so lett. can learn your corrections</li>
 </ul>
-<p>Our server passes this to our AI provider, <strong>Groq</strong>, only to write the draft, and returns the draft to you. <strong>We don’t save this content in a database, and our code doesn’t log it.</strong> Our server host, Supabase, keeps standard technical request logs (for example time, status and IP address). Those logs don’t include the content of your request.</p>
+<p>Our server passes this to our AI provider, <strong>Groq</strong>, only to write the draft, and returns the draft to you. Now and then (at most a few times a day) your samples and recent edits are also sent to Groq to name up to 5 traits of your style, such as “Short sentences”. <strong>Our server doesn’t save this content in a database, and our code doesn’t log it.</strong> The only exception is the optional history you turn on yourself (section 6). Our server host, Supabase, keeps standard technical request logs (for example time, status and IP address). Those logs don’t include the content of your request.</p>
 <!-- TODO(owner): confirm Supabase Edge Function log retention for this project's plan and whether request IPs appear in it. -->
 <!-- TODO(owner): confirm Groq's data retention and training terms for API inputs (link their policy here once confirmed). Do not claim "zero retention" unless it is in your Groq agreement. -->
 
 <h3>4. Voice</h3>
 <ul>
-<li><strong>Web prototype:</strong> the mic button uses your browser’s built-in speech recognition. Your browser turns speech into text. In Google Chrome, that means your audio is processed by Google. lett. never receives the audio, only the text that ends up in the box.</li>
-<li><strong>Chrome extension:</strong> while you hold the lett. button, the extension records audio. When you let go, it sends the recording to our server, which forwards it to Groq to turn it into text. We don’t store the recording.</li>
+<li>In the web app and the Chrome extension, audio is recorded only while you hold the mic button. When you let go, the recording goes to our server, which forwards it to Groq to turn it into text. We don’t store the recording.</li>
 </ul>
 
 <h3>5. Chrome extension</h3>
@@ -81,11 +80,24 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif}
 </ul>
 <!-- TODO(owner): decide how long daily usage counters are kept (e.g. 30 days) and add an automatic cleanup job; then state the period here. -->
 
-<h3>6. Stored on your device</h3>
-<p>In the web prototype, your settings, style samples and reply history are saved in your browser’s local storage. They aren’t sent to us except as part of a draft request (section 3). Clearing your browser data removes them.</p>
+<h3>6. Using the web app without an account</h3>
+<p>You can use lett. without signing up. Your style samples, sign-off name, “Later” queue, your last 5 edits and your stats (counts and word totals, not message text) are saved in your browser’s local storage. They aren’t sent to us except as part of a request (section 3). Clearing your browser data removes them. A random <strong>installation ID</strong> in your browser counts your daily drafts (10 a day without an account).</p>
 
-<h3>7. Website hosting and fonts</h3>
-<p>lett.live is hosted by Hostinger, whose servers keep standard access logs. Our pages load fonts from Google Fonts, so your browser connects to Google when you visit.</p>
+<h3>7. Signing in with Google (optional)</h3>
+<ul>
+<li>Sign-in is handled by Supabase Auth with Google. We receive your email address, your name and profile picture from Google, and a Google account ID.</li>
+<li>When you sign in, we store your <strong>style samples</strong>, sign-off name and your learned style traits in your account so they follow you to other devices. Your daily limit becomes 50 drafts, counted by your account.</li>
+<li><strong>Save history is off by default.</strong> Only if you turn it on, we also store the messages you paste, your gists, lett.’s drafts and the replies you copy, with their status (waiting, sent, skipped). You can turn it off at any time, and “Delete saved history” removes all of it right away.</li>
+<li>Database rules (row-level security) let only you read your own account data.</li>
+</ul>
+<!-- TODO(owner): if you also want a "Delete my account" button, add it (deletes auth user; profile, samples and drafts cascade). Until then, account deletion is by email. -->
+
+<h3>8. Usage events</h3>
+<p>To see whether lett. is useful, we record simple events: a visit, a draft written, a reply copied or edited, something saved for later, a sign-up, a return visit after 1 or 7 days, and whether the founding pass offer was shown or clicked. Each event has the time, your installation ID, your account ID if you’re signed in, and small numbers such as word count. <strong>Events never contain message text.</strong> Only the operator can see the totals.</p>
+<!-- TODO(owner): decide how long events are kept (e.g. 13 months) and add a cleanup job; then state the period here. -->
+
+<h3>9. Website hosting and fonts</h3>
+<p>lett.live is hosted by Hostinger, whose servers keep standard access logs. Our pages load fonts from Google Fonts, and the web app loads the Supabase sign-in library from the jsDelivr CDN, so your browser connects to those services when you visit.</p>
 <!-- TODO(owner): confirm Hostinger access-log retention for this hosting plan. Consider self-hosting the fonts to remove the Google Fonts request. -->
 
 <h2>What we don’t do</h2>
@@ -101,7 +113,7 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif}
 <!-- TODO(owner): if you serve EU/UK users, confirm the data-transfer basis for these (mostly US-based) processors and name it here. -->
 
 <h2>How long we keep data</h2>
-<p>We keep waitlist emails until lett. launches and early invites are sent, or until you ask us to delete yours. We keep order records for as long as tax and accounting law requires.</p>
+<p>We keep account data (samples, traits, and history if you turned it on) until you delete it or ask us to delete your account. We keep waitlist emails until lett. launches and early invites are sent, or until you ask us to delete yours. We keep order records for as long as tax and accounting law requires.</p>
 <!-- TODO(owner): confirm order-record retention period for your jurisdiction. -->
 
 <h2>Your choices and rights</h2>

@@ -22,4 +22,4 @@ Load it: chrome://extensions → Developer mode → Load unpacked → select the
 
 ## Backend (Supabase project lmvqrjmcefxddonahnar)
 - `lett-reply`: used by app.html (unchanged).
-- `draft-reply`: used by the extension. `POST /draft-reply` (draft) and `POST /draft-reply/transcribe` (speech-to-text). Daily limit per install ID via `public.lett_usage` (migration `002_lett_usage.sql`). Deploy: `supabase db push` (or run the SQL), then `supabase functions deploy draft-reply --no-verify-jwt`. Uses the existing `GROQ_API_KEY` secret.
+- `draft-reply` (live URL slug: `hyper-service`, auto-assigned by the dashboard): used by the extension. `POST /hyper-service` (draft) and `POST /hyper-service/transcribe` (speech-to-text). Daily limit per install ID via `public.lett_usage` (migration `002_lett_usage.sql`). Deploy: `supabase db push` (or run the SQL), then `supabase functions deploy draft-reply --no-verify-jwt`. Uses the existing `GROQ_API_KEY` secret.

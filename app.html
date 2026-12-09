@@ -1,382 +1,481 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lett. — your reply studio</title>
-<meta name="description" content="Talk for three seconds. lett. writes the whole reply in your writing style.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>lett. — reply in your voice (open beta)</title>
+<meta name="description" content="Paste a message, hold the mic, say the gist. lett. writes the whole reply in your voice. Free open beta.">
+<meta name="theme-color" content="#F6F5F1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0C0C0E;--panel:#121215;--card:#18181C;--line:#26262C;--ink:#F2F2F0;--mute:#9A9A95;--dim:#6B6B68;--acc:#C6F36B;--accInk:#0C0C0E;--warn:#FF8A5B}
+:root{--bg:#F6F5F1;--card:#FFFFFF;--line:#E4E2DA;--ink:#18181B;--mute:#5B5B66;--acc:#2F4BFF;--acc-soft:#E8ECFF;--ok:#1F7A4D;--ok-soft:#E3F3EA;--warn:#C2410C;
+  --email:#E0562B;--outlook:#0F6CBD;--slack:#7A3E9D;--dm:#5B5B66}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
-button,textarea,select,input{font:inherit;color:inherit}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;letter-spacing:-.02em}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.sr{position:absolute;left:-9999px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* shell */
-.app{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;height:100vh}
-.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;gap:14px;overflow:hidden}
-.logo{font-family:'Space Grotesk';font-weight:700;font-size:24px;padding:0 6px;display:flex;align-items:center;justify-content:space-between}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(246,245,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;min-height:60px}
+.logo{font-size:26px;text-decoration:none;color:var(--ink);margin-right:auto}
 .logo b{color:var(--acc)}
-.new{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;display:flex;align-items:center;gap:8px;padding:0 14px}
-.new:hover{border-color:#3A3A40}
-.hlabel{font-size:12px;color:var(--dim);padding:6px 6px 0;font-weight:600}
-.hist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin:0 -4px;padding:0 4px}
-.hitem{text-align:left;border:0;background:none;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
-.hitem:hover,.hitem.on{background:var(--card)}
-.hitem .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hitem .m{font-size:12px;color:var(--dim)}
-.empty{font-size:13px;color:var(--dim);padding:6px}
-.sidefoot{font-size:12px;color:var(--dim);padding:0 6px;display:flex;justify-content:space-between;gap:8px}
-.sidefoot a{color:var(--mute)}
+.pill{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pill.acc{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
+.beta{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:-2px}
 
-/* main */
-.main{display:flex;flex-direction:column;overflow:hidden}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:none;height:34px;padding:0 14px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.tools{display:flex;gap:8px}
-.ghost{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
-.ghost:hover{color:var(--ink)}
-.menu{display:none}
-.thread{flex:1;overflow-y:auto;padding:32px 24px 24px}
-.col{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-.from{display:flex;flex-direction:column;gap:6px;align-self:flex-start;width:min(560px,92%)}
-.who{font-size:12px;color:var(--dim);font-weight:600;padding-left:4px}
-.inc{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:14px 16px}
-.inc textarea{width:100%;border:0;background:none;resize:none;font-size:16px;line-height:1.5;padding:0;min-height:48px;outline:none}
-.inc textarea::placeholder{color:var(--dim)}
-.you{align-self:center;display:flex;align-items:center;gap:10px;background:#141417;border:1px dashed #34343A;border-radius:999px;padding:8px 18px 8px 8px;max-width:92%}
-.you .dot{width:32px;height:32px;flex:none;border-radius:999px;background:var(--acc);display:grid;place-items:center;color:var(--accInk)}
-.you span{font-size:15px;color:#D8D8D4}
-.out{align-self:flex-end;width:min(560px,92%);display:flex;flex-direction:column;gap:6px}
-.out .who{text-align:right;padding-right:4px;color:var(--acc)}
-.reply{background:var(--acc);color:var(--accInk);border-radius:20px 20px 6px 20px;padding:16px 18px;font-size:16px;line-height:1.55;white-space:pre-wrap;min-height:56px}
-.reply.wait{background:#1E2414;color:var(--acc)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px}
-.chip:hover{border-color:#3A3A40}
-.chip.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hero{text-align:center;padding:24px 0 8px}
-.hero h1{font-family:'Space Grotesk';font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-1px}
-.hero p{color:var(--mute);margin:10px 0 0}
+/* layout */
+.layout{max-width:1180px;margin:0 auto;padding:16px 16px 120px;display:grid;gap:20px}
+@media (min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 340px;padding-top:28px;gap:28px}.main{max-width:720px;width:100%;justify-self:center}}
+.main{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+@media (min-width:640px){.card{padding:20px 22px}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 
-/* composer */
-.comp{border-top:1px solid var(--line);padding:16px 24px 20px;background:linear-gradient(transparent,rgba(198,243,107,.03))}
-.box{max-width:680px;margin:0 auto;display:flex;gap:12px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 10px 10px 18px}
-.box:focus-within{border-color:#3F3F46}
-.box textarea{flex:1;border:0;background:none;resize:none;outline:none;font-size:16px;line-height:1.5;padding:10px 0;max-height:160px}
-.box textarea::placeholder{color:var(--dim)}
-.mic{width:52px;height:52px;flex:none;border-radius:16px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink)}
-.mic.on{background:var(--warn);border-color:var(--warn);color:#0C0C0E;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,138,91,.18)}}
-.go{height:52px;padding:0 20px;flex:none;border-radius:16px;border:0;background:var(--acc);color:var(--accInk);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
-.go:disabled{opacity:.45;cursor:default}
-.note{max-width:680px;margin:8px auto 0;font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.note .err{color:var(--warn)}
+/* incoming message card */
+.msg-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chans{display:flex;gap:6px;flex-wrap:wrap}
+.chan{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--mute)}
+.chan[aria-checked="true"]{border-color:var(--ink);color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dm)}
+.dot.Email{background:var(--email)}.dot.Slack{background:var(--slack)}.dot.DM{background:var(--dm)}.dot.Outlook{background:var(--outlook)}
+.link{border:0;background:none;color:var(--mute);font-size:14px;font-weight:600;min-height:44px;padding:0 8px;border-radius:10px}
+.link:hover{color:var(--ink)}
+#incoming{width:100%;min-height:96px;max-height:40vh;resize:vertical;border:0;outline:none;background:none;font-size:17px;line-height:1.5;padding:4px 0}
+#incoming::placeholder{color:#9A9AA3}
 
-/* right panel */
-.style{background:var(--panel);border-left:1px solid var(--line);padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
-.style h2{font-family:'Space Grotesk';font-size:18px;margin:0}
-.fld{display:flex;flex-direction:column;gap:8px}
-.fld label,.fld .l{font-size:13px;font-weight:600}
-.fld small{font-size:12px;color:var(--dim)}
-.fld textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;min-height:150px;resize:vertical;outline:none}
-.fld textarea:focus{border-color:#3F3F46}
-.tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.tones button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--mute)}
-.tones button.on{border-color:var(--acc);color:var(--acc)}
-.meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
-.stat{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+/* talk */
+.talk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0}
+.mic{width:112px;height:112px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(47,75,255,.12);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s,box-shadow .12s}
+.mic:active{transform:scale(.97)}
+.mic.rec{background:#E5484D;box-shadow:0 0 0 14px rgba(229,72,77,.18);animation:pulse 1.2s infinite}
+.mic.busy{opacity:.6}
+.mic:disabled{cursor:default}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(229,72,77,.08)}}
+.mic-l{margin:4px 0 0;font-weight:700;font-size:16px}
+.gist-echo{margin:0;color:var(--mute);font-size:15px;text-align:center;max-width:520px;min-height:22px}
+.typebox{display:flex;gap:8px;width:100%;max-width:560px}
+.typebox input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:16px;outline:none}
+.typebox input:focus{border-color:var(--acc)}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
 
-/* settings */
-:root{color-scheme:dark}
-.grp{display:flex;flex-direction:column;gap:14px;padding-top:14px;border-top:1px solid var(--line)}
-.gh{font-size:12px;font-weight:700;color:var(--dim);text-transform:none;letter-spacing:.2px}
-.conn{display:flex;align-items:center;gap:10px}
-.ci{width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;font-size:15px}
-.cm{flex:1;display:flex;flex-direction:column;line-height:1.3}.cm b{font-size:14px}.cm span{font-size:12px;color:var(--dim)}
-.cb{height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:600;color:var(--mute);flex:none}
-.cb:hover{color:var(--ink)}.cb.done{color:var(--acc);border-color:#3D4A22}
-.fine{font-size:12px;color:var(--dim);line-height:1.5;margin:0}
-.notify{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
-.notify label{font-size:13px;font-weight:600}
-.notify input{flex:1;height:36px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;outline:none}
-.notify button{height:36px;padding:0 12px;border-radius:8px;border:0;background:var(--acc);color:var(--accInk);font-weight:700;font-size:13px}
-.segs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-.segs button{flex:1;height:32px;border:0;background:none;border-radius:7px;font-size:12px;font-weight:600;color:var(--mute)}
-.segs button.on{background:var(--ink);color:var(--bg)}
-input[type=range]{accent-color:var(--acc);width:100%}
-select,.txt{height:40px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14px;outline:none}
-.tog{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
-.tog input{accent-color:var(--acc);width:18px;height:18px}
-.style textarea::-webkit-scrollbar,.thread::-webkit-scrollbar,.hist::-webkit-scrollbar,.style::-webkit-scrollbar{width:8px}
-.style textarea::-webkit-scrollbar-thumb,.thread::-webkit-scrollbar-thumb,.hist::-webkit-scrollbar-thumb,.style::-webkit-scrollbar-thumb{background:#2E2E33;border-radius:8px}
+/* draft */
+.draft-card{border-color:var(--acc);display:flex;flex-direction:column;gap:12px}
+.draft-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.draft-h .eyebrow{color:var(--acc)}
+#draft{width:100%;min-height:150px;resize:vertical;border:1px solid transparent;border-radius:12px;outline:none;background:none;font-size:17px;line-height:1.55;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px)}
+#draft:focus{border-color:var(--line);background:#FBFBF9}
+#draft.wait{color:var(--acc)}
+.edited{font-size:12px;font-weight:600;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip:hover{border-color:var(--ink)}
+.chip:disabled{opacity:.5}
+.actions{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;position:sticky;bottom:0;background:var(--card);padding:8px 0 calc(4px + env(safe-area-inset-bottom));margin-bottom:-4px}
+.actions .btn{min-height:52px;font-size:16px}
+.done-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ok-soft);color:var(--ok);border-radius:14px;padding:8px 8px 8px 14px;font-weight:600;font-size:15px}
+.fine{margin:0;font-size:13px;color:var(--mute);line-height:1.5}
+.fine a{color:var(--mute)}
+.status{margin:0;min-height:20px;font-size:14px;color:var(--mute);text-align:center}
+.status.err{color:var(--warn)}
 
-/* clean view for screen recording */
-body.clean .side,body.clean .style,body.clean .bar .tools .hide-clean{display:none}
-body.clean .app{grid-template-columns:minmax(0,1fr)}
-body.clean .note{display:none}
+/* connect apps */
+.connect h2{margin:0 0 4px;font-size:18px}
+.apps{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.app{display:flex;align-items:center;gap:10px;min-height:52px;border:1px dashed var(--line);border-radius:14px;padding:4px 6px 4px 14px}
+.app b{font-weight:600}
+.app .soon{font-size:13px;color:var(--mute);margin-right:auto}
+.app .btn{min-height:44px;font-size:14px}
+.notify{display:flex;gap:8px;margin-top:10px}
+.notify input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;outline:none;background:var(--card)}
 
-@media (max-width:1100px){.app{grid-template-columns:240px minmax(0,1fr)}.style{display:none}.style.open{display:flex;position:fixed;inset:0 0 0 auto;width:min(340px,100%);z-index:20;box-shadow:-20px 0 60px rgba(0,0,0,.5)}}
-@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.side.open{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86%);z-index:20;box-shadow:20px 0 60px rgba(0,0,0,.5)}.menu{display:flex}.bar{padding:12px 14px}.thread{padding:20px 14px}.comp{padding:12px 14px 16px}.go span{display:none}.go{padding:0 16px}.seg button{padding:0 10px}}
-#styleClose{display:none}.style.open #styleClose{display:flex}
-.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}.scrim.on{display:block}
+.foot{max-width:1180px;margin:0 auto;padding:0 16px 32px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.foot a{color:var(--mute)}
 </style>
 </head>
 <body>
-<div class="app">
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/">lett<b>.</b></a>
+    <span class="beta">Open beta</span>
+  </div>
+</header>
 
-  <aside class="side" id="side" aria-label="History">
-    <div class="logo"><a href="/" style="color:inherit;text-decoration:none">lett<b>.</b></a></div>
-    <button class="new" id="newBtn" type="button">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New reply
+<div class="layout">
+<main class="main" id="main">
+
+  <section class="card" aria-labelledby="msgLbl">
+    <div class="msg-h">
+      <div class="chans" role="radiogroup" aria-label="Where did this message come from?" id="chans">
+        <button type="button" class="chan" role="radio" data-ch="Email"><span class="dot Email"></span>Email</button>
+        <button type="button" class="chan" role="radio" data-ch="Slack"><span class="dot Slack"></span>Slack</button>
+        <button type="button" class="chan" role="radio" data-ch="DM"><span class="dot DM"></span>DM</button>
+      </div>
+      <button type="button" class="link" id="clearBtn">Clear</button>
+    </div>
+    <label class="sr" for="incoming" id="msgLbl">Message you received</label>
+    <textarea id="incoming" placeholder="Paste the message you need to answer…"></textarea>
+  </section>
+
+  <section class="talk" aria-label="Your gist">
+    <button type="button" class="mic" id="mic" aria-describedby="micLbl">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span class="sr">Hold to record your gist</span>
     </button>
-    <div class="hlabel">Recent</div>
-    <div class="hist" id="hist"></div>
-    <div class="sidefoot"><span>Prototype · <a href="/privacy.html">Privacy</a></span><a href="/#join">Founding pass</a></div>
-  </aside>
+    <p class="mic-l" id="micLbl">Hold and say the gist</p>
+    <p class="gist-echo" id="gistEcho"></p>
+    <button type="button" class="link" id="typeToggle" aria-expanded="false" aria-controls="typeBox">Type instead</button>
+    <form class="typebox" id="typeBox" hidden>
+      <label class="sr" for="gist">Type the gist of your reply</label>
+      <input id="gist" autocomplete="off" placeholder="e.g. one-off setup fee, won't repeat">
+      <button class="btn dark" type="submit">Write</button>
+    </form>
+  </section>
 
-  <main class="main">
-    <div class="bar">
-      <div style="display:flex;gap:8px;align-items:center">
-        <button class="ghost menu" id="menuBtn" type="button" aria-label="Open history">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        </button>
-        <div class="seg" role="radiogroup" aria-label="Channel" id="chan">
-          <button type="button" role="radio" data-v="Email">Email</button>
-          <button type="button" role="radio" data-v="Slack">Slack</button>
-          <button type="button" role="radio" data-v="DM">DM</button>
-        </div>
-      </div>
-      <div class="tools">
-        <button class="ghost hide-clean" id="styleBtn" type="button">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings
-        </button>
-        <button class="ghost" id="cleanBtn" type="button" aria-pressed="false" title="Hide panels for screen recording">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg><span id="cleanTxt">Clean view</span>
-        </button>
-      </div>
+  <p class="status" id="status" role="status"></p>
+
+  <section class="card draft-card" id="draftCard" hidden aria-labelledby="draftLbl">
+    <div class="draft-h">
+      <span class="eyebrow" id="draftLbl">Draft · written in your voice</span>
+      <span class="edited" id="editedTag" hidden>Edited · lett. learns from this</span>
     </div>
-
-    <div class="thread" id="thread">
-      <div class="col">
-        <div class="hero" id="hero">
-          <h1>Let it talk for you.</h1>
-          <p>Paste what you got. Say your answer in a few words. lett. writes the rest.</p>
-        </div>
-
-        <div class="from">
-          <div class="who" id="fromLbl">Incoming email</div>
-          <div class="inc">
-            <label for="incoming" class="sr">Message you received</label>
-            <textarea id="incoming" rows="3" placeholder="Paste the message you need to answer…">Hi! Could we move Thursday's call to next week? Something came up on our side. Sorry for the short notice.</textarea>
-          </div>
-        </div>
-
-        <div class="you" id="youBubble" hidden>
-          <div class="dot"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg></div>
-          <span id="youTxt"></span>
-        </div>
-
-        <div class="out" id="out" hidden aria-live="polite">
-          <div class="who">You · written by lett.</div>
-          <div class="reply" id="reply"></div>
-          <div class="chips">
-            <button class="chip" data-tweak="Make it shorter." type="button">Shorter</button>
-            <button class="chip" data-tweak="Make it warmer and friendlier." type="button">Warmer</button>
-            <button class="chip" data-tweak="Make it more formal and professional." type="button">More formal</button>
-            <button class="chip" id="again" type="button">Try again</button>
-            <button class="chip pri" id="copy" type="button">Copy</button>
-          </div>
-        </div>
-      </div>
+    <textarea id="draft" aria-labelledby="draftLbl" spellcheck="true"></textarea>
+    <div class="chips" id="tweaks">
+      <button type="button" class="chip" data-tweak="Make it shorter.">Shorter</button>
+      <button type="button" class="chip" data-tweak="Make it warmer and friendlier.">Warmer</button>
+      <button type="button" class="chip" data-tweak="Make it more formal and professional.">More formal</button>
+      <button type="button" class="chip" data-again="1">Try again</button>
     </div>
-
-    <div class="comp">
-      <form class="box" id="form">
-        <label for="gist" class="sr">What you want to say</label>
-        <textarea id="gist" rows="1" placeholder="Say or type the gist — “yeah fine, tue or wed, keep it friendly”"></textarea>
-        <button class="mic" id="mic" type="button" aria-label="Start dictation" hidden>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-        </button>
-        <button class="go" id="go" type="submit">
-          <span>Write reply</span>
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </button>
-      </form>
-      <div class="note"><span id="micState">Tap the mic and talk, or type. Enter to write.</span><span id="err" class="err" role="status"></span></div>
+    <div class="actions" id="actions">
+      <button type="button" class="btn pri" id="copyBtn">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copy
+      </button>
+      <button type="button" class="btn" id="laterBtn">Later</button>
+      <button type="button" class="btn" id="skipBtn">Skip</button>
     </div>
-  </main>
+    <div class="done-row" id="doneRow" hidden>
+      <span id="doneTxt">Copied. Paste it where you reply.</span>
+      <button type="button" class="btn dark" id="nextBtn">Next message</button>
+    </div>
+    <p class="fine">lett. never sends anything for you. Copy the draft and paste it where you reply.</p>
+  </section>
 
-  <aside class="style" id="style" aria-label="Settings">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Settings</h2>
-      <button class="ghost" id="styleClose" type="button" aria-label="Close settings" style="height:32px;padding:0 8px">✕</button></div>
+  <section class="card connect" aria-labelledby="connH">
+    <h2 id="connH">Connect your apps</h2>
+    <p class="fine">For now, paste messages in. Direct connections are coming. Want one first? We’ll email you once, when it’s ready.</p>
+    <div class="apps">
+      <div class="app"><span class="dot Email"></span><b>Gmail</b><span class="soon">Coming soon</span><button type="button" class="btn" data-notify="Gmail">Notify me</button></div>
+      <div class="app"><span class="dot Outlook"></span><b>Outlook</b><span class="soon">Coming soon</span><button type="button" class="btn" data-notify="Outlook">Notify me</button></div>
+      <div class="app"><span class="dot Slack"></span><b>Slack</b><span class="soon">Coming soon</span><button type="button" class="btn" data-notify="Slack">Notify me</button></div>
+    </div>
+    <form class="notify" id="notifyForm" hidden>
+      <label class="sr" for="notifyEmail">Your email</label>
+      <input id="notifyEmail" type="email" required autocomplete="email" placeholder="you@email.com">
+      <button class="btn dark" type="submit">Notify me</button>
+    </form>
+    <p class="fine" id="notifyMsg" role="status"></p>
+  </section>
 
-    <section class="grp">
-      <div class="gh">Connections</div>
-      <div class="conn">
-        <div class="ci" style="background:#fff"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M3 6.5 12 13l9-6.5V18a1 1 0 0 1-1 1h-2.5V10.2L12 14.4l-5.5-4.2V19H4a1 1 0 0 1-1-1V6.5z"/><path fill="#C5221F" d="M3 6.5 12 13l9-6.5-1.6-1.2L12 10.6 4.6 5.3z"/></svg></div>
-        <div class="cm"><b>Gmail</b><span>Chrome extension · private beta</span></div>
-        <button class="cb" type="button" data-conn="Gmail">Notify me</button>
-      </div>
-      <div class="conn">
-        <div class="ci" style="background:#4A154B;color:#fff;font-weight:700">#</div>
-        <div class="cm"><b>Slack</b><span>Reply to DMs and threads</span></div>
-        <button class="cb" type="button" data-conn="Slack">Notify me</button>
-      </div>
-      <div class="conn">
-        <div class="ci" style="background:#0F6CBD;color:#fff;font-weight:700">O</div>
-        <div class="cm"><b>Outlook</b><span>Microsoft 365 mail</span></div>
-        <button class="cb" type="button" data-conn="Outlook">Notify me</button>
-      </div>
-      <p class="fine">Connections arrive with launch. For now, paste the message in.</p>
-      <form class="notify" id="notify" hidden>
-        <label for="nEmail" id="nLbl">Email me when Gmail is ready</label>
-        <div style="display:flex;gap:6px"><input id="nEmail" type="email" required autocomplete="email" placeholder="you@email.com"><button type="submit">Notify</button></div>
-        <span id="nMsg" class="fine" role="status"></span>
-      </form>
-    </section>
-
-    <section class="grp">
-      <div class="gh">Reply style</div>
-      <div class="fld"><span class="l">Length</span>
-        <div class="segs" data-k="length"><button type="button" data-v="auto">Auto</button><button type="button" data-v="short">Short</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="detailed">Detailed</button></div></div>
-      <div class="fld"><label for="formality">Formality <span id="fVal" style="font-weight:400;color:var(--mute)"></span></label>
-        <input id="formality" type="range" min="1" max="5" step="1">
-        <div class="stat"><span>Casual</span><span>Formal</span></div></div>
-      <div class="fld"><span class="l">Emoji</span>
-        <div class="segs" data-k="emoji"><button type="button" data-v="never">Never</button><button type="button" data-v="match">Match me</button><button type="button" data-v="allowed">Allowed</button></div></div>
-      <div class="fld"><label for="language">Reply language</label>
-        <select id="language"><option value="same">Same as the message</option><option>English</option><option>Korean</option><option>Japanese</option><option>Spanish</option><option>French</option><option>German</option><option>Chinese</option></select></div>
-      <label class="tog"><input id="greeting" type="checkbox"><span>Start with a greeting</span></label>
-      <div class="fld"><label for="myname">Sign emails as</label>
-        <input id="myname" class="txt" type="text" autocomplete="given-name" placeholder="Your first name"></div>
-    </section>
-
-    <section class="grp">
-      <div class="gh">Your voice</div>
-      <div class="fld">
-        <label for="samples">Messages you wrote</label>
-        <small>Paste 2–3 real messages. lett. copies your phrasing, length and emoji habits.</small>
-        <textarea id="samples" placeholder="hey! sounds good, I'll send it over tonight 🙌&#10;&#10;Thanks so much — really appreciate it. Let me know if anything changes."></textarea>
-        <div class="meter"><i id="meter"></i></div>
-        <div class="stat"><span id="meterTxt">No samples yet</span><span id="count">0 words</span></div>
-      </div>
-    </section>
-
-    <button class="ghost" id="resetBtn" type="button" style="justify-content:center">Reset settings</button>
-    <small class="fine">Settings, samples and history stay in this browser. lett. never sends anything on your behalf. Your text is sent to our AI provider only to write the draft and isn't stored by us. <a href="/privacy.html" style="color:var(--mute)">Privacy</a> · <a href="/terms.html" style="color:var(--mute)">Terms</a></small>
-  </aside>
+</main>
+<aside class="side" id="side" aria-label="Your progress"></aside>
 </div>
-<div class="scrim" id="scrim"></div>
+
+<footer class="foot">
+  <span>© 2026 lett. by ChainLabs</span>
+  <a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:support@chainstory.blog">Contact</a>
+</footer>
 
 <script>
-{
-const API='https://lmvqrjmcefxddonahnar.supabase.co/functions/v1/lett-reply';
-const $=id=>document.getElementById(id);
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+(() => {
+'use strict';
+// ---------- config ----------
+// Backend: Supabase Edge Function "draft-reply" (its URL slug is hyper-service). No API keys live here.
+const API = 'https://lmvqrjmcefxddonahnar.supabase.co/functions/v1/hyper-service';
+const WL = 'https://lmvqrjmcefxddonahnar.supabase.co/rest/v1/lett_waitlist';
+const WK = 'sb_publishable_ippH5AgJVvubY3IGIgfHuQ_4nZj2t3n'; // publishable (public) key: insert-only waitlist
+const MAX_REC_MS = 30000;
 
-const DEF={length:'auto',formality:3,emoji:'match',language:'same',greeting:true};
-let state={channel:ls.get('lett_channel','Email')};
-let prefs=Object.assign({},DEF,ls.get('lett_prefs',{}));
-let hist=ls.get('lett_history',[]),cur=null,last='',ctrl=null,listening=false,rec=null;
+const $ = (id) => document.getElementById(id);
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const words = (t) => (t.trim().match(/\S+/g) || []).length;
 
-/* channel + tone */
-function paintChan(){document.querySelectorAll('#chan button').forEach(b=>{const on=b.dataset.v===state.channel;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('fromLbl').textContent='Incoming '+(state.channel==='Email'?'email':state.channel==='Slack'?'Slack message':'DM')}
-document.querySelectorAll('#chan button').forEach(b=>b.addEventListener('click',()=>{state.channel=b.dataset.v;ls.set('lett_channel',state.channel);paintChan()}));
-const FW=['Very casual','Casual','Neutral','Polished','Very formal'];
-function savePrefs(){ls.set('lett_prefs',prefs);paintPrefs()}
-function paintPrefs(){document.querySelectorAll('.segs').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=String(prefs[g.dataset.k])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));$('formality').value=prefs.formality;$('fVal').textContent='· '+FW[prefs.formality-1];$('language').value=prefs.language;$('greeting').checked=prefs.greeting}
-document.querySelectorAll('.segs').forEach(g=>g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{prefs[g.dataset.k]=b.dataset.v;savePrefs()})));
-$('formality').addEventListener('input',e=>{prefs.formality=+e.target.value;savePrefs()});
-$('language').addEventListener('change',e=>{prefs.language=e.target.value;savePrefs()});
-$('greeting').addEventListener('change',e=>{prefs.greeting=e.target.checked;savePrefs()});
-$('resetBtn').addEventListener('click',()=>{prefs=Object.assign({},DEF);savePrefs()});
-paintChan();paintPrefs();
-/* connection interest -> waitlist */
-const WL='https://lmvqrjmcefxddonahnar.supabase.co/rest/v1/lett_waitlist',WK='sb_publishable_ippH5AgJVvubY3IGIgfHuQ_4nZj2t3n';let want='';
-document.querySelectorAll('[data-conn]').forEach(b=>b.addEventListener('click',()=>{want=b.dataset.conn;$('nLbl').textContent='Email me when '+want+' is ready';$('nMsg').textContent='';$('notify').hidden=false;$('nEmail').focus()}));
-$('notify').addEventListener('submit',async e=>{e.preventDefault();$('nMsg').textContent='Saving…';try{const r=await fetch(WL,{method:'POST',headers:{apikey:WK,Authorization:'Bearer '+WK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({email:$('nEmail').value.trim(),source:'app:'+want.toLowerCase()})});if(!r.ok&&r.status!==409)throw 0;$('nMsg').textContent='Done — we’ll email you when '+want+' is ready.';document.querySelector('[data-conn="'+want+'"]').classList.add('done');document.querySelector('[data-conn="'+want+'"]').textContent='On list'}catch(_){$('nMsg').textContent='Couldn’t save. Try again.'}});
+// ---------- local state (this browser only) ----------
+const KEY = 'lett.v2';
+const S = (() => {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
+  return Object.assign({ installId: uuid(), channel: 'Email', name: '', samples: [], card: null, queue: [], history: [] }, s);
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+save();
+const hooks = { change: [] }; // later steps subscribe to state changes
+const changed = () => { save(); hooks.change.forEach((f) => f()); };
 
-/* style samples */
-$('samples').value=ls.get('lett_samples','');
-$('myname').value=ls.get('lett_name','');
-$('myname').addEventListener('input',()=>ls.set('lett_name',$('myname').value.trim()));
-function tidy(t){const n=$('myname').value.trim();t=t.replace(/\[(your )?(full )?name\]/gi,n||'\u0000');t=t.split('\n').filter(l=>!l.includes('\u0000')&&!/^\s*\[[^\]]{2,40}\]\s*$/.test(l)).join('\n');return t.replace(/\n{3,}/g,'\n\n').trim()}
-function title(t){const ls_=t.split('\n').map(x=>x.trim()).filter(x=>x&&!/^(hi|hey|hello|dear)\b[^.!?]{0,30}[,!]?$/i.test(x));return ls_[0]||t.trim()}
-function paintMeter(){const w=$('samples').value.trim().split(/\s+/).filter(Boolean).length;const p=Math.min(100,Math.round(w/80*100));$('meter').style.width=p+'%';$('count').textContent=w+' words';$('meterTxt').textContent=w===0?'No samples yet':p<50?'A bit more helps':p<100?'Getting your voice':'Great — lett. knows your style'}
-$('samples').addEventListener('input',()=>{ls.set('lett_samples',$('samples').value);paintMeter()});paintMeter();
-
-/* auto-grow */
-function grow(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,t===$('gist')?160:320)+'px'}
-['incoming','gist'].forEach(id=>{$(id).addEventListener('input',()=>grow($(id)));grow($(id))});
-$('gist').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}});
-
-/* history */
-function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return new Date(t).toLocaleDateString()}
-function paintHist(){const h=$('hist');h.textContent='';if(!hist.length){const e=document.createElement('div');e.className='empty';e.textContent='Your drafts will show up here.';h.append(e);return}
-  hist.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='hitem'+(cur&&cur.id===it.id?' on':'');const t=document.createElement('span');t.className='t';t.textContent=title(it.reply);const m=document.createElement('span');m.className='m';m.textContent=it.channel+' · '+ago(it.t);b.append(t,m);b.addEventListener('click',()=>open(it));h.append(b)})}
-function open(it){cur=it;last=it.reply;state.channel=it.channel;paintChan();$('incoming').value=it.incoming;$('gist').value=it.gist;grow($('incoming'));grow($('gist'));showYou(it.gist);$('reply').textContent=it.reply;$('reply').classList.remove('wait');$('out').hidden=false;$('hero').hidden=true;paintHist();closeDrawers()}
-function save(){const it={id:cur&&cur.id||Date.now(),t:Date.now(),channel:state.channel,incoming:$('incoming').value,gist:$('gist').value,reply:last};hist=[it,...hist.filter(x=>x.id!==it.id)].slice(0,40);cur=it;ls.set('lett_history',hist);paintHist()}
-paintHist();
-$('newBtn').addEventListener('click',()=>{cur=null;last='';$('incoming').value='';$('gist').value='';grow($('incoming'));grow($('gist'));$('out').hidden=true;$('youBubble').hidden=true;$('hero').hidden=false;paintHist();closeDrawers();$('incoming').focus()});
-
-function showYou(t){$('youTxt').textContent='“'+t.trim()+'”';$('youBubble').hidden=!t.trim()}
-
-/* dictation (browser speech recognition) */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
-  $('mic').hidden=false;rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=navigator.language||'en-US';
-  let base='';
-  rec.onstart=()=>{listening=true;base=$('gist').value.trim();$('mic').classList.add('on');$('mic').setAttribute('aria-label','Stop dictation');$('micState').textContent='Listening… tap the mic again when you’re done'};
-  rec.onresult=e=>{let fin='',part='';for(const r of e.results){r.isFinal?fin+=r[0].transcript+' ':part+=r[0].transcript}$('gist').value=(base+' '+fin+part).trim();grow($('gist'))};
-  rec.onend=()=>{listening=false;$('mic').classList.remove('on');$('mic').setAttribute('aria-label','Start dictation');$('micState').textContent='Tap the mic and talk, or type. Enter to write.'};
-  rec.onerror=e=>{$('micState').textContent=e.error==='not-allowed'?'Mic not allowed — type instead':'Mic stopped — tap to try again'};
+// current card: { id, channel, incoming, gist, gistSec, typed, original, draft, state }
+function newCard(from) {
+  return Object.assign({ id: uuid(), channel: S.channel, incoming: '', gist: '', gistSec: 0, typed: false, original: '', draft: '', state: 'empty' }, from || {});
 }
-$('mic').addEventListener('click',()=>{if(!rec)return;if(listening){rec.stop();return}try{rec.start()}catch(e){}});
+let card = S.card || newCard();
 
-/* write */
-async function run(tweak){
-  const gist=$('gist').value.trim();
-  if(!gist){$('err').textContent='Say or type what you want to reply first.';$('gist').focus();return}
-  if(listening&&rec)rec.stop();
-  if(ctrl)ctrl.abort();ctrl=new AbortController();
-  $('err').textContent='';$('go').disabled=true;$('hero').hidden=true;showYou(gist);
-  $('out').hidden=false;const R=$('reply');R.classList.add('wait');R.textContent=tweak?'Rewriting…':'Writing in your style…';
-  $('thread').scrollTo({top:$('thread').scrollHeight,behavior:'smooth'});
-  try{
-    const r=await fetch(API,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({prefs:Object.assign({},prefs,{name:$('myname').value.trim()}),channel:state.channel,tone:'Match my samples',samples:$('samples').value,incoming:$('incoming').value,gist,previous:tweak?last:'',tweak:tweak||''})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.reply)throw new Error(j.error||'failed');
-    last=tidy(j.reply);R.classList.remove('wait');R.textContent=last;save();
-    $('thread').scrollTo({top:$('thread').scrollHeight,behavior:'smooth'});
-  }catch(e){
-    if(e.name==='AbortError')return;
-    R.classList.remove('wait');
-    if(last){R.textContent=last}else{$('out').hidden=true}
-    $('err').textContent=e.message==='rate_limited'?'Lots of people trying right now — try again in a moment.':e.message==='not_configured'?'The demo is being set up. Try again soon.':'Something went wrong. Try again.';
-  }finally{$('go').disabled=false}
+// ---------- API ----------
+async function api(path, body) {
+  const isForm = body instanceof FormData;
+  const headers = { 'x-lett-install': S.installId };
+  if (!isForm) headers['Content-Type'] = 'application/json';
+  try {
+    const r = await fetch(API + path, { method: 'POST', headers, body: isForm ? body : JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { ok: false, error: j.error || 'failed' };
+    return Object.assign({ ok: true }, j);
+  } catch (_) { return { ok: false, error: 'network' }; }
 }
-$('form').addEventListener('submit',e=>{e.preventDefault();cur=null;last='';run()});
-$('again').addEventListener('click',()=>{const keep=last;last='';run().then(()=>{if(!last)last=keep})});
-document.querySelectorAll('[data-tweak]').forEach(b=>b.addEventListener('click',()=>{if(last)run(b.dataset.tweak)}));
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('reply').textContent);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Select & copy'}setTimeout(()=>$('copy').textContent='Copy',1500)});
+const ERR = {
+  daily_limit: 'You’ve used today’s free drafts. They reset at midnight UTC.',
+  rate_limited: 'Lots of people writing right now. Try again in a moment.',
+  not_configured: 'lett. is being updated. Try again in a minute.',
+  network: 'No connection. Check your internet and try again.',
+  too_short: 'Too short. Hold the button the whole time you talk.',
+  empty_transcript: 'Didn’t catch that. Hold the button and try again, or type it.',
+  mic_blocked: 'Microphone is blocked. Allow it in your browser’s site settings, or type instead.',
+  mic_unavailable: 'No microphone found. Type the gist instead.',
+  empty_gist: 'Say or type what you want to reply first.',
+  copy_failed: 'Couldn’t copy. Select the text and copy it yourself.',
+};
+function status(msg, isErr) { $('status').textContent = msg || ''; $('status').classList.toggle('err', !!isErr); }
+const showErr = (code) => status(ERR[code] || 'Something went wrong. Try again.', true);
 
-/* panels + clean view */
-function closeDrawers(){$('side').classList.remove('open');$('style').classList.remove('open');$('scrim').classList.remove('on')}
-$('menuBtn').addEventListener('click',()=>{$('side').classList.add('open');$('scrim').classList.add('on')});
-$('styleBtn').addEventListener('click',()=>{if(innerWidth<=1100){$('style').classList.add('open');$('scrim').classList.add('on')}else{$('style').scrollTo({top:0,behavior:'smooth'})}});
-$('styleClose').addEventListener('click',closeDrawers);$('scrim').addEventListener('click',closeDrawers);
-$('cleanBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('clean');$('cleanBtn').setAttribute('aria-pressed',on);$('cleanTxt').textContent=on?'Exit clean view':'Clean view'});
+// ---------- channel + incoming ----------
+function paintChannel() {
+  document.querySelectorAll('.chan').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ch === card.channel)));
 }
+document.querySelectorAll('.chan').forEach((b) => b.addEventListener('click', () => { card.channel = S.channel = b.dataset.ch; paintChannel(); persist(); }));
+$('incoming').addEventListener('input', () => { card.incoming = $('incoming').value; persist(); });
+$('clearBtn').addEventListener('click', () => { loadCard(newCard()); $('incoming').focus(); });
+function persist() { S.card = card; save(); }
+
+// ---------- render the card ----------
+function loadCard(c) {
+  card = c; persist();
+  $('incoming').value = card.incoming;
+  $('gistEcho').textContent = card.gist ? '“' + card.gist + '”' : '';
+  $('gist').value = card.typed ? card.gist : '';
+  paintChannel();
+  paintDraft();
+  status('');
+}
+function paintDraft() {
+  const has = card.state === 'drafting' || card.state === 'ready' || card.state === 'copied';
+  $('draftCard').hidden = !has;
+  const d = $('draft');
+  if (card.state === 'drafting') { d.value = 'Writing in your voice…'; d.readOnly = true; d.classList.add('wait'); }
+  else { d.value = card.draft; d.readOnly = false; d.classList.remove('wait'); }
+  const busy = card.state === 'drafting';
+  document.querySelectorAll('#tweaks .chip').forEach((b) => (b.disabled = busy));
+  $('actions').hidden = card.state === 'copied';
+  $('doneRow').hidden = card.state !== 'copied';
+  $('editedTag').hidden = !(card.state !== 'drafting' && card.original && card.draft.trim() !== card.original.trim());
+  ['copyBtn', 'laterBtn', 'skipBtn'].forEach((id) => ($(id).disabled = busy));
+  $('mic').disabled = busy;
+}
+$('draft').addEventListener('input', () => {
+  if (card.state !== 'ready' && card.state !== 'copied') return;
+  card.draft = $('draft').value;
+  $('editedTag').hidden = card.draft.trim() === card.original.trim();
+  persist();
+});
+
+// ---------- writing ----------
+let inflight = null;
+async function write(tweak, again) {
+  card.incoming = $('incoming').value.trim();
+  if (!card.gist.trim()) { showErr('empty_gist'); return; }
+  const previous = tweak ? $('draft').value.trim() : '';
+  const keep = { draft: card.draft, original: card.original, state: card.state };
+  card.state = 'drafting'; paintDraft(); status('');
+  $('draftCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const mine = inflight = {};
+  const res = await api('', {
+    channel: card.channel,
+    thread: card.incoming ? [{ from: 'Them', text: card.incoming }] : [],
+    gist: card.gist,
+    tone: 'Match my samples',
+    samples: S.samples.filter(Boolean),
+    name: S.name || '',
+    previous, tweak: tweak || '',
+  });
+  if (mine !== inflight) return; // a newer request replaced this one
+  if (!res.ok || !res.reply) {
+    Object.assign(card, keep);
+    if (card.state === 'drafting') card.state = 'empty';
+    paintDraft(); showErr(res.error); persist();
+    return;
+  }
+  card.original = card.draft = res.reply;
+  card.state = 'ready';
+  paintDraft(); persist();
+  hooks.drafted && hooks.drafted({ tweak: !!tweak, again: !!again });
+}
+document.querySelectorAll('#tweaks .chip').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.again) write('', true); else write(b.dataset.tweak);
+}));
+
+// ---------- type instead ----------
+$('typeToggle').addEventListener('click', () => {
+  const open = $('typeBox').hidden;
+  $('typeBox').hidden = !open;
+  $('typeToggle').setAttribute('aria-expanded', String(open));
+  if (open) $('gist').focus();
+});
+$('typeBox').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const g = $('gist').value.trim();
+  if (!g) { showErr('empty_gist'); return; }
+  Object.assign(card, { gist: g, gistSec: 0, typed: true });
+  $('gistEcho').textContent = '“' + g + '”';
+  write();
+});
+
+// ---------- hold-to-talk ----------
+const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+if (!canRecord) { $('mic').hidden = true; $('micLbl').hidden = true; $('typeBox').hidden = false; $('typeToggle').hidden = true; }
+let pressed = false, stream = null, recorder = null, chunks = [], t0 = 0, autoStop = null;
+function micState(st) {
+  $('mic').classList.toggle('rec', st === 'rec');
+  $('mic').classList.toggle('busy', st === 'busy');
+  $('micLbl').textContent = st === 'rec' ? 'Listening… let go when you’re done' : st === 'busy' ? 'Getting your words…' : st === 'starting' ? 'Opening the mic…' : 'Hold and say the gist';
+}
+function stopStream() { if (stream) stream.getTracks().forEach((t) => t.stop()); stream = null; }
+function pickMime() { return ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported(m)) || ''; }
+async function micDown() {
+  if (pressed || card.state === 'drafting') return;
+  pressed = true; status(''); micState('starting');
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { pressed = false; micState('idle'); showErr(e && e.name === 'NotAllowedError' ? 'mic_blocked' : 'mic_unavailable'); return; }
+  if (!pressed) { // first time: the permission prompt took the press
+    stopStream(); micState('idle'); status('Microphone is on. Now hold the button while you talk.');
+    return;
+  }
+  const mime = pickMime();
+  recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+  chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.start(250);
+  t0 = Date.now();
+  micState('rec');
+  autoStop = setTimeout(micUp, MAX_REC_MS);
+}
+async function micUp() {
+  if (!pressed) return;
+  pressed = false;
+  clearTimeout(autoStop);
+  if (!recorder) return; // still opening the mic; micDown cleans up
+  const r = recorder; recorder = null;
+  const secs = (Date.now() - t0) / 1000;
+  await new Promise((res) => { r.onstop = res; r.stop(); });
+  stopStream();
+  const type = r.mimeType || 'audio/webm';
+  const blob = new Blob(chunks, { type });
+  if (secs < 0.6 || blob.size < 1500) { micState('idle'); showErr('too_short'); return; }
+  micState('busy');
+  const form = new FormData();
+  form.append('audio', blob, 'gist.' + (type.includes('mp4') ? 'mp4' : type.includes('ogg') ? 'ogg' : 'webm'));
+  const res = await api('/transcribe', form);
+  micState('idle');
+  if (!res.ok) { showErr(res.error); return; }
+  const text = (res.text || '').trim();
+  if (!text) { showErr('empty_transcript'); return; }
+  Object.assign(card, { gist: text, gistSec: Math.round(secs * 10) / 10, typed: false });
+  $('gistEcho').textContent = '“' + text + '”';
+  write();
+}
+const mic = $('mic');
+mic.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); try { mic.setPointerCapture(e.pointerId); } catch (_) {} micDown(); });
+mic.addEventListener('pointerup', micUp);
+mic.addEventListener('pointercancel', micUp);
+mic.addEventListener('contextmenu', (e) => e.preventDefault());
+mic.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); micDown(); } });
+mic.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); micUp(); } });
+
+// ---------- copy / later / skip ----------
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (_) {}
+  const ta = $('draft'); ta.focus(); ta.select();
+  try { return document.execCommand('copy'); } catch (_) { return false; }
+}
+function record(status) {
+  // Numbers only: no message text is kept in history.
+  const final = card.draft.trim(), orig = card.original.trim();
+  const item = { id: card.id, at: Date.now(), day: dayKey(), status, channel: card.channel, words: words(final), gistSec: card.gistSec, gistWords: words(card.gist), typed: card.typed, edited: final !== orig };
+  S.history = [item, ...S.history.filter((h) => h.id !== card.id)].slice(0, 500);
+  return item;
+}
+$('copyBtn').addEventListener('click', async () => {
+  const text = $('draft').value.trim();
+  if (!text) return;
+  card.draft = text;
+  if (!(await copyText(text))) { showErr('copy_failed'); return; }
+  const item = record('sent');
+  card.state = 'copied'; persist(); paintDraft();
+  $('doneTxt').textContent = `Copied. Paste it into ${card.channel === 'Email' ? 'your email' : card.channel === 'Slack' ? 'Slack' : 'the chat'}.`;
+  status('');
+  hooks.copied && hooks.copied(item, { draft: card.original, final: text, incoming: card.incoming, gist: card.gist, channel: card.channel });
+  changed();
+});
+$('laterBtn').addEventListener('click', () => {
+  card.incoming = $('incoming').value.trim();
+  if (!card.incoming && !card.draft) return;
+  S.queue.push(Object.assign({}, card, { state: card.draft ? 'ready' : 'empty', laterAt: Date.now() }));
+  hooks.later && hooks.later(card);
+  loadCard(newCard());
+  status('Saved for later.');
+  changed();
+});
+$('skipBtn').addEventListener('click', () => {
+  record('skipped');
+  hooks.skipped && hooks.skipped(card);
+  nextCard();
+  status('Skipped.');
+  changed();
+});
+function nextCard() { loadCard(S.queue.length ? S.queue.shift() : newCard()); changed(); if (!card.incoming) $('incoming').focus(); }
+$('nextBtn').addEventListener('click', nextCard);
+
+// ---------- connect apps: coming soon ----------
+let notifyApp = '';
+document.querySelectorAll('[data-notify]').forEach((b) => b.addEventListener('click', () => {
+  notifyApp = b.dataset.notify;
+  $('notifyForm').hidden = false;
+  $('notifyMsg').textContent = `We’ll email you when ${notifyApp} is ready.`;
+  $('notifyEmail').focus();
+}));
+$('notifyForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('notifyMsg').textContent = 'Saving…';
+  try {
+    const r = await fetch(WL, { method: 'POST', headers: { apikey: WK, Authorization: 'Bearer ' + WK, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ email: $('notifyEmail').value.trim(), source: 'app:' + notifyApp.toLowerCase() }) });
+    if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+    $('notifyForm').hidden = true;
+    $('notifyMsg').textContent = `Done. We’ll email you when ${notifyApp} is ready.`;
+    const btn = document.querySelector(`[data-notify="${notifyApp}"]`); btn.textContent = 'On the list'; btn.disabled = true;
+  } catch (_) { $('notifyMsg').textContent = 'Couldn’t save. Try again.'; }
+});
+
+// ---------- start ----------
+if (card.state === 'drafting') card.state = card.draft ? 'ready' : 'empty';
+loadCard(card);
+window.lett = { S, hooks, changed, api, dayKey, words, loadCard, nextCard, uuid, status, getCard: () => card };
+})();
 </script>
 </body>
 </html>

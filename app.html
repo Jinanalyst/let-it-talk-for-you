@@ -125,6 +125,19 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
 .q .btn{min-height:44px;font-size:14px;padding:0 14px}
 .empty{font-size:14px;color:var(--mute);margin:8px 0 0}
 
+/* your voice */
+.voice{display:flex;flex-direction:column;gap:12px}
+.voice h2{margin:0;font-size:22px}
+.voice .sub{margin:-8px 0 0;font-size:14px;color:var(--mute)}
+.meter-h{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.traits{display:flex;flex-wrap:wrap;gap:8px}
+.trait{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.voice textarea,.voice input{width:100%;border:1px solid var(--line);border-radius:12px;background:#FBFBF9;padding:10px 12px;font-size:14px;outline:none}
+.voice textarea{min-height:72px;resize:vertical}
+.voice textarea:focus,.voice input:focus{border-color:var(--acc);background:#fff}
+.voice label{font-size:13px;font-weight:600;color:var(--mute)}
+
 .foot{max-width:1180px;margin:0 auto;padding:0 16px 32px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .foot a{color:var(--mute)}
 </style>
@@ -135,6 +148,7 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
     <a class="logo" href="/">lett<b>.</b></a>
     <span class="beta">Open beta</span>
     <button type="button" class="pill acc" id="queueBadge" hidden aria-controls="queueCard"></button>
+    <button type="button" class="pill" id="voicePill" aria-controls="voiceCard">Your voice</button>
   </div>
 </header>
 
@@ -224,6 +238,26 @@ h1,h2,h3,.logo,.disp{font-family:'Space Grotesk',Inter,sans-serif;font-weight:70
     <h2 id="queueH" class="disp" style="margin:0;font-size:18px">Later</h2>
     <p class="empty" id="queueEmpty">Nothing waiting. Tap <b>Later</b> on a message to come back to it.</p>
     <ul class="queue-list" id="queueList"></ul>
+  </section>
+
+  <section class="card voice" id="voiceCard" aria-labelledby="voiceH">
+    <h2 id="voiceH">Your voice</h2>
+    <p class="sub" id="voiceSub">Paste a few messages you wrote so lett. sounds like you.</p>
+    <div>
+      <div class="meter-h"><span>Sounds like you</span><span id="slyTxt">Learning…</span></div>
+      <div class="bar" style="margin-top:8px"><i id="slyBar"></i></div>
+      <p class="fine" id="slyHint" style="margin-top:6px">Based on how much you edit lett.’s drafts. Shows up after 5 copied replies.</p>
+    </div>
+    <div id="traitsWrap" hidden>
+      <div class="lbl" style="margin-bottom:8px">What lett. picked up</div>
+      <div class="traits" id="traits"></div>
+    </div>
+    <div class="lbl">Messages you wrote</div>
+    <label for="s0">Sample 1</label><textarea id="s0" data-i="0" placeholder="hey! sounds good, I’ll send it over tonight"></textarea>
+    <label for="s1">Sample 2</label><textarea id="s1" data-i="1" placeholder="Thanks so much — really appreciate it. Let me know if anything changes."></textarea>
+    <label for="s2">Sample 3 (optional)</label><textarea id="s2" data-i="2"></textarea>
+    <label for="signName">Sign emails as</label><input id="signName" autocomplete="given-name" maxlength="40" placeholder="Your first name">
+    <p class="fine" id="voiceFine">Samples and your last few edits stay in this browser and go to our AI provider only while writing a draft.</p>
   </section>
 
   <section class="card saved" aria-labelledby="savedH">
@@ -362,6 +396,7 @@ async function write(tweak, again) {
     gist: card.gist,
     tone: 'Match my samples',
     samples: S.samples.filter(Boolean),
+    edits: (S.edits || []).slice(0, 5).map((e) => ({ draft: e.draft, final: e.final })),
     name: S.name || '',
     previous, tweak: tweak || '',
   });
@@ -468,6 +503,7 @@ function record(status) {
   // Numbers only: no message text is kept in history.
   const final = card.draft.trim(), orig = card.original.trim();
   const item = { id: card.id, at: Date.now(), day: dayKey(), status, channel: card.channel, words: words(final), gistSec: card.gistSec, gistWords: words(card.gist), typed: card.typed, edited: final !== orig };
+  if (status === 'sent' && orig) item.similarity = similarity(orig, final);
   S.history = [item, ...S.history.filter((h) => h.id !== card.id)].slice(0, 500);
   return item;
 }
@@ -602,10 +638,99 @@ function renderSide() {
 }
 hooks.change.push(renderSide);
 
+// ---------- your voice ----------
+// Similarity = 1 - (character edit distance / longer length). 1 means copied untouched.
+function editDistance(a, b) {
+  a = a.slice(0, 3000); b = b.slice(0, 3000);
+  if (a === b) return 0;
+  if (!a.length || !b.length) return Math.max(a.length, b.length);
+  let prev = new Uint32Array(b.length + 1), cur = new Uint32Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    const ca = a.charCodeAt(i - 1);
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca === b.charCodeAt(j - 1) ? 0 : 1));
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+function similarity(orig, final) {
+  const n = Math.max(orig.length, final.length, 1);
+  return Math.max(0, 1 - editDistance(orig, final) / n);
+}
+function soundsLikeYou() {
+  const recent = S.history.filter((h) => h.status === 'sent' && typeof h.similarity === 'number').slice(0, 20);
+  if (recent.length < 5) return { pct: null, n: recent.length };
+  return { pct: Math.round((recent.reduce((a, h) => a + h.similarity, 0) / recent.length) * 100), n: recent.length };
+}
+
+S.edits = S.edits || [];          // last 5 { draft, final } pairs, this browser only
+S.traits = S.traits || { chips: [], at: 0, pending: 0 };
+const sampleEls = [$('s0'), $('s1'), $('s2')];
+sampleEls.forEach((el, i) => {
+  el.value = S.samples[i] || '';
+  el.addEventListener('input', () => { S.samples[i] = el.value.slice(0, 2000); save(); });
+  el.addEventListener('change', () => { S.traits.pending++; save(); refreshTraits(); renderVoice(); });
+});
+$('signName').value = S.name || '';
+$('signName').addEventListener('input', () => { S.name = $('signName').value.trim().slice(0, 40); save(); });
+$('voicePill').addEventListener('click', () => { $('voiceCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+hooks.copied = ((prevHook) => (item, c) => {
+  prevHook && prevHook(item, c);
+  if (c.draft && c.final && c.draft.trim() !== c.final.trim()) {
+    S.edits.unshift({ draft: c.draft.slice(0, 1500), final: c.final.slice(0, 1500), channel: c.channel, at: Date.now() });
+    S.edits = S.edits.slice(0, 5);
+    S.traits.pending++;
+    refreshTraits();
+  }
+})(hooks.copied);
+
+function renderVoice() {
+  const s = soundsLikeYou();
+  $('slyTxt').textContent = s.pct === null ? 'Learning…' : s.pct + '%';
+  $('slyBar').style.width = (s.pct === null ? Math.min(100, s.n * 20) * 0.3 : s.pct) + '%';
+  $('slyHint').textContent = s.pct === null
+    ? `Based on how much you edit lett.’s drafts. Shows up after 5 copied replies (${s.n}/5).`
+    : `Average over your last ${s.n} copied replies. Fewer edits means a higher score.`;
+  $('voicePill').textContent = s.pct === null ? 'Your voice' : `Sounds like you · ${s.pct}%`;
+  $('voicePill').classList.toggle('acc', s.pct !== null);
+  const nSamples = S.samples.filter((x) => x && x.trim()).length;
+  const nSent = S.history.filter((h) => h.status === 'sent').length;
+  $('voiceSub').textContent = nSamples || nSent
+    ? `Learned from ${nSamples} sample${nSamples === 1 ? '' : 's'}, ${nSent} ${nSent === 1 ? 'reply' : 'replies'} and ${S.edits.length} recent edit${S.edits.length === 1 ? '' : 's'}.`
+    : 'Paste a few messages you wrote so lett. sounds like you.';
+  const chips = (S.traits.chips || []).slice(0, 5);
+  $('traitsWrap').hidden = !chips.length;
+  $('traits').textContent = '';
+  chips.forEach((t) => { const c = document.createElement('span'); c.className = 'trait'; c.textContent = t; $('traits').append(c); });
+}
+hooks.change.push(renderVoice);
+
+// Ask the AI to name up to 5 style traits: once a day, or after 5 new samples/edits.
+let traitsBusy = false;
+async function refreshTraits(force) {
+  const samples = S.samples.filter((x) => x && x.trim());
+  if (traitsBusy || (!samples.length && !S.edits.length)) return;
+  const stale = Date.now() - (S.traits.at || 0) > 864e5;
+  const due = force || !S.traits.chips.length || S.traits.pending >= 5 || (stale && S.traits.pending > 0);
+  if (!due) return;
+  traitsBusy = true;
+  const res = await api('/traits', { samples, edits: S.edits.map((e) => ({ draft: e.draft, final: e.final })) });
+  traitsBusy = false;
+  if (!res.ok || !Array.isArray(res.traits)) return; // older backend or limit reached: try again later
+  S.traits = { chips: res.traits.slice(0, 5), at: Date.now(), pending: 0 };
+  save(); renderVoice();
+}
+
 // ---------- start ----------
 if (card.state === 'drafting') card.state = card.draft ? 'ready' : 'empty';
 loadCard(card);
 renderSide();
+renderVoice();
+refreshTraits();
 window.lett = { S, hooks, changed, api, dayKey, words, loadCard, nextCard, uuid, status, getCard: () => card };
 })();
 </script>

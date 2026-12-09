@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — lett.</title>
+<meta name="description" content="What lett. collects, why, and who it is shared with.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0C0E}
+a{color:#fff}a:hover{color:#C6F36B}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif}
+.doc{max-width:760px;margin:0 auto;padding:48px 32px 104px}
+.doc h1{margin:0;font-size:56px;line-height:1;letter-spacing:-2px}
+.doc h2{margin:48px 0 12px;font-size:26px;letter-spacing:-0.5px}
+.doc h3{margin:28px 0 8px;font-size:19px}
+.doc p,.doc li{font-size:16px;line-height:1.7;color:#B5B5B0}
+.doc p{margin:0 0 14px}
+.doc ul{margin:0 0 14px;padding-left:22px}
+.doc li{margin-bottom:6px}
+.doc strong{color:#F2F2F0;font-weight:600}
+.updated{margin-top:16px !important;font-size:14px !important;color:#8A8A85 !important}
+.box{background:#151518;border:1px solid #2E2E33;border-radius:20px;padding:20px 24px;margin:32px 0 0}
+.box p{margin:0}
+.foot-links{display:flex;flex-wrap:wrap;gap:16px}
+.foot-links a{color:#B5B5B0;text-decoration:none}.foot-links a:hover{color:#C6F36B}
+@media (max-width:640px){.doc h1{font-size:44px}}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, sans-serif; color: #F2F2F0; background: #0C0C0E; min-height: 100vh">
+
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+<a href="/" style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 28px; text-decoration: none">lett<span style="color: #C6F36B">.</span></a>
+<a href="/#join" style="text-decoration: none; border: 1px solid #3A3A40; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: 15px">Get a founding pass</a>
+</header>
+
+<main class="doc">
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated: December 9, 2026</p>
+
+<div class="box"><p><strong>The short version:</strong> we collect as little as we can. lett. never sends anything on your behalf. When you ask for a draft, your text goes to our AI provider only to write that draft, and we don’t store it. We don’t sell your data or show ads.</p></div>
+
+<h2>Who we are</h2>
+<p>lett. (lett.live) is operated by ChainLabs. If you have any question about this policy or your data, email <a href="mailto:support@chainstory.blog">support@chainstory.blog</a>.</p>
+<!-- TODO(owner): add ChainLabs' full legal entity name, registered address and country (required by GDPR Art. 13 if you serve EU users). -->
+
+<h2>What we collect and why</h2>
+
+<h3>1. Waitlist</h3>
+<p>If you join the waitlist, we store your <strong>email address</strong>, which page you signed up from (for example “lett.live” or the prototype), and the time you signed up. We use it only to email you about lett.’s launch and early access. The list is kept in our database hosted by Supabase. Visitors can add an email but can’t read the list.</p>
+
+<h3>2. Founding pass pre-orders</h3>
+<p>Payments are handled by <strong>Polar</strong>, which acts as the Merchant of Record. Polar collects your payment details. We never see or store your card number. Polar shares your order details with us so we can deliver your pass and send refunds.</p>
+<!-- TODO(owner): confirm exactly which fields Polar shares with ChainLabs (email, name, country, billing address?) and list them here. -->
+
+<h3>3. Writing a reply</h3>
+<p>When you ask lett. to write a draft, either in the web prototype (lett.live/app.html) or in the Chrome extension, we send the following to our server:</p>
+<ul>
+<li>the message you’re replying to (in the Gmail extension, the sender names and text of the most recent messages in the open thread)</li>
+<li>the gist you typed or said</li>
+<li>the style samples you pasted, and your settings (tone, length, language, the name you sign with)</li>
+</ul>
+<p>Our server passes this to our AI provider, <strong>Groq</strong>, only to write the draft, and returns the draft to you. <strong>We don’t save this content in a database, and our code doesn’t log it.</strong> Our server host, Supabase, keeps standard technical request logs (for example time, status and IP address). Those logs don’t include the content of your request.</p>
+<!-- TODO(owner): confirm Supabase Edge Function log retention for this project's plan and whether request IPs appear in it. -->
+<!-- TODO(owner): confirm Groq's data retention and training terms for API inputs (link their policy here once confirmed). Do not claim "zero retention" unless it is in your Groq agreement. -->
+
+<h3>4. Voice</h3>
+<ul>
+<li><strong>Web prototype:</strong> the mic button uses your browser’s built-in speech recognition. Your browser turns speech into text. In Google Chrome, that means your audio is processed by Google. lett. never receives the audio, only the text that ends up in the box.</li>
+<li><strong>Chrome extension:</strong> while you hold the lett. button, the extension records audio. When you let go, it sends the recording to our server, which forwards it to Groq to turn it into text. We don’t store the recording.</li>
+</ul>
+
+<h3>5. Chrome extension</h3>
+<ul>
+<li>The extension runs only on mail.google.com. It reads the open email thread only when you press the lett. button. It doesn’t use the Gmail API, and it can’t read your inbox in the background.</li>
+<li>It inserts the draft into Gmail’s reply box. <strong>It never clicks Send.</strong> Sending is always up to you.</li>
+<li>Your style samples and default tone are stored in the extension’s local storage on your computer.</li>
+<li>When installed, the extension creates a random <strong>installation ID</strong>. It isn’t linked to your email or Google account. We store this ID with a daily count of requests to stop abuse (a daily usage limit).</li>
+</ul>
+<!-- TODO(owner): decide how long daily usage counters are kept (e.g. 30 days) and add an automatic cleanup job; then state the period here. -->
+
+<h3>6. Stored on your device</h3>
+<p>In the web prototype, your settings, style samples and reply history are saved in your browser’s local storage. They aren’t sent to us except as part of a draft request (section 3). Clearing your browser data removes them.</p>
+
+<h3>7. Website hosting and fonts</h3>
+<p>lett.live is hosted by Hostinger, whose servers keep standard access logs. Our pages load fonts from Google Fonts, so your browser connects to Google when you visit.</p>
+<!-- TODO(owner): confirm Hostinger access-log retention for this hosting plan. Consider self-hosting the fonts to remove the Google Fonts request. -->
+
+<h2>What we don’t do</h2>
+<ul>
+<li>We don’t sell or rent your personal data.</li>
+<li>We don’t show ads or use advertising trackers.</li>
+<li>We don’t use your messages to train our own AI models.</li>
+<li>lett. never sends a message, email or reply for you.</li>
+</ul>
+
+<h2>Who we share data with</h2>
+<p>We share data only with the services that run lett.: <strong>Supabase</strong> (database and server functions), <strong>Groq</strong> (AI drafting and transcription), <strong>Polar</strong> (payments) and <strong>Hostinger</strong> (website hosting). We may also disclose data if the law requires it.</p>
+<!-- TODO(owner): if you serve EU/UK users, confirm the data-transfer basis for these (mostly US-based) processors and name it here. -->
+
+<h2>How long we keep data</h2>
+<p>We keep waitlist emails until lett. launches and early invites are sent, or until you ask us to delete yours. We keep order records for as long as tax and accounting law requires.</p>
+<!-- TODO(owner): confirm order-record retention period for your jurisdiction. -->
+
+<h2>Your choices and rights</h2>
+<p>You can ask us to show, correct or delete your personal data, or to remove you from the waitlist, by emailing <a href="mailto:support@chainstory.blog">support@chainstory.blog</a>. Depending on where you live, you may have more rights, including the right to complain to your data protection authority.</p>
+
+<h2>Children</h2>
+<p>lett. isn’t meant for anyone under 16, and we don’t knowingly collect data from children.</p>
+
+<h2>Changes</h2>
+<p>If we change this policy, we’ll update the date at the top. If the change is significant, we’ll email waitlist members and founding pass holders.</p>
+</main>
+
+<footer style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 14px; color: #8A8A85; border-top: 1px solid #1F1F24">
+<span>© 2026 lett. by ChainLabs</span>
+<nav class="foot-links" aria-label="Legal"><a href="/privacy.html" aria-current="page">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:support@chainstory.blog">Contact</a></nav>
+</footer>
+</div>
+</body>
+</html>

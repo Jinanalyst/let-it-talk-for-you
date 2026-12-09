@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lett. settings</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">lett<b>.</b></div>
+    <span class="saved" id="saved" role="status"></span>
+  </header>
+  <p class="intro">In Gmail, open a reply and <strong>hold the lett. button while you say the gist</strong>, or click it to type. lett. reads the thread and puts a draft in your reply box. It never sends anything for you.</p>
+
+  <section aria-labelledby="mic-h">
+    <h2 id="mic-h">Microphone</h2>
+    <p class="help" id="micState">Checking microphone access…</p>
+    <button class="btn" id="micBtn" type="button">Allow microphone</button>
+  </section>
+
+  <section aria-labelledby="tone-h">
+    <h2 id="tone-h">Default tone</h2>
+    <div class="segs" id="tones" role="radiogroup" aria-labelledby="tone-h"></div>
+    <p class="help">You can still change it for a single reply in Gmail.</p>
+  </section>
+
+  <section aria-labelledby="samples-h">
+    <h2 id="samples-h">Your writing style</h2>
+    <p class="help">Paste 2–3 emails or messages you wrote yourself. lett. copies your phrasing, length and sign-offs. Saved on this computer only.</p>
+    <label for="s0">Sample 1</label><textarea id="s0" data-i="0" placeholder="Hi Sam, thanks for the quick turnaround! Thursday works for me…"></textarea>
+    <label for="s1">Sample 2</label><textarea id="s1" data-i="1"></textarea>
+    <label for="s2">Sample 3 <span class="opt">(optional)</span></label><textarea id="s2" data-i="2"></textarea>
+  </section>
+
+  <section aria-labelledby="name-h">
+    <h2 id="name-h"><label for="name">Sign emails as</label></h2>
+    <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Your first name">
+  </section>
+
+  <p class="fine">When you ask for a draft, the recent messages in the thread, your gist, your samples and your tone are sent to our server and our AI provider only to write that draft. We don’t store them. <a href="https://lett.live/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://lett.live/terms.html" target="_blank" rel="noopener">Terms</a></p>
+</main>
+<script src="config.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

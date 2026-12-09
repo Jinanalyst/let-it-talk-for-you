@@ -11,5 +11,15 @@ Presale landing page for lett.: talk for three seconds, and lett. writes the who
 - Founding pass checkout: Polar (ChainLabs org), link in index.html. Free waitlist stays as a fallback.
 
 ## Chrome extension for Gmail (`extension/`)
-Prototype MV3 extension: adds a lett. button in Gmail that reads the open email, takes your spoken gist, drafts the reply via the `lett-reply` function and inserts it into Gmail's reply box. No Gmail API, nothing is sent automatically.
+MV3 extension (v0.2). Adds a **lett.** button next to Send in every Gmail compose window.
+- **Hold** the button and say the gist; **click** it to type instead.
+- It reads the recent messages of the open thread (sender + text, quoted history removed), sends them with the gist, your style samples and tone to `draft-reply`, and inserts the draft at the top of the reply box. It never clicks Send.
+- Mic: granted once on the settings page (opens on install); recording runs in an offscreen document (`USER_MEDIA`), audio is transcribed server-side (Groq Whisper).
+- Gmail DOM selectors live only in `extension/selectors.js`.
+- Settings (samples, default tone, sign-off name, random install ID) are in `chrome.storage.local`.
+
 Load it: chrome://extensions → Developer mode → Load unpacked → select the `extension` folder.
+
+## Backend (Supabase project lmvqrjmcefxddonahnar)
+- `lett-reply`: used by app.html (unchanged).
+- `draft-reply`: used by the extension. `POST /draft-reply` (draft) and `POST /draft-reply/transcribe` (speech-to-text). Daily limit per install ID via `public.lett_usage` (migration `002_lett_usage.sql`). Deploy: `supabase db push` (or run the SQL), then `supabase functions deploy draft-reply --no-verify-jwt`. Uses the existing `GROQ_API_KEY` secret.

@@ -18,6 +18,10 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif}
 </style>
 </head>
 <body>
+<script>
+// Google sign-in fallback: if Supabase sends the login back to the home page, pass it on to the app.
+if (/access_token=|error_description=/.test(location.hash) || /[?&](code|error_description)=/.test(location.search)) location.replace('/app.html' + location.search + location.hash);
+</script>
 <div style="font-family: Inter, sans-serif; color: #F2F2F0; background: #0C0C0E; min-height: 100vh">
 
 <header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">

@@ -915,6 +915,12 @@ async function onSignedIn() {
   changed(); paintAccount();
 }
 
+// a failed Google sign-in comes back with an error in the URL
+(function authError() {
+  const p = new URLSearchParams((location.hash || '').slice(1) + '&' + (location.search || '').slice(1));
+  const msg = p.get('error_description');
+  if (msg) { status('Sign-in didn’t finish: ' + msg.replace(/[+]/g, ' '), true); history.replaceState(null, '', location.pathname); }
+})();
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     const was = user && user.id;
